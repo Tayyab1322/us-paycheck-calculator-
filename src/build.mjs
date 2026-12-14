@@ -91,7 +91,7 @@ function header(p) {
   const links = NAV.map(([href, label]) => `<a href="/${href}"${href === p ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   return `<body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="paybg" aria-hidden="true"><i class="glow"></i><i class="band"></i><i class="ros r1"></i><i class="ros r2"></i><i class="stub s1"></i><i class="stub s2"></i><i class="stub s3"></i></div>
 <header class="site-header"><div class="wrap">
 <a class="logo" href="/" aria-label="${BRAND} home">${LOGO('lg1')}<span>NetPay <b>Atlas</b></span></a>
 <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>

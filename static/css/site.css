@@ -40,15 +40,35 @@ strong, b { color: var(--ink); }
 .skip:focus { left: 8px; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* ---------- aurora background (ReactBits "Aurora" idea, pure CSS, transform-only animation) */
-.aurora { position: fixed; inset: -20vh -20vw auto; height: 90vh; z-index: -1; pointer-events: none; overflow: hidden; opacity: .55; filter: blur(60px); }
-.aurora i { position: absolute; width: 46vw; height: 46vw; min-width: 320px; min-height: 320px; border-radius: 50%; will-change: transform; animation: drift 26s ease-in-out infinite alternate; }
-.aurora i:nth-child(1) { background: radial-gradient(closest-side, rgba(52,211,153,.55), transparent); left: 10%; top: 0; }
-.aurora i:nth-child(2) { background: radial-gradient(closest-side, rgba(99,102,241,.45), transparent); left: 45%; top: -10%; animation-duration: 32s; animation-delay: -8s; }
-.aurora i:nth-child(3) { background: radial-gradient(closest-side, rgba(56,189,248,.35), transparent); left: 70%; top: 10%; animation-duration: 38s; animation-delay: -15s; }
-@keyframes drift { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.12); } 100% { transform: translate3d(-5vw,2vh,0) scale(.95); } }
-@media (prefers-color-scheme: dark) { .aurora { opacity: .35; } }
-
+/* ---------- pay-slip background: cheque security paper, guilloche rosettes, floating pay stubs.
+   Static SVGs (tools/make_bg.mjs), transform/opacity-only animation, no filters, off for reduced motion. */
+.paybg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(16,185,129,.07) 31px 32px),
+    repeating-linear-gradient(135deg, transparent 0 7px, rgba(99,102,241,.035) 7px 8px),
+    linear-gradient(180deg, #eaf7f1 0, var(--bg) 70vh); }
+.paybg i { position: absolute; display: block; }
+.paybg .glow { inset: -30vh -10vw auto; height: 80vh; background: radial-gradient(40% 50% at 25% 40%, rgba(52,211,153,.28), transparent 70%), radial-gradient(35% 45% at 80% 30%, rgba(99,102,241,.18), transparent 70%); }
+.paybg .band { left: 0; top: 62px; width: calc(100% + 240px); height: 60px; background: url(/img/wave.svg) repeat-x 0 0 / 240px 60px; opacity: .45; animation: bandslide 40s linear infinite; will-change: transform; }
+.paybg .ros { background: url(/img/guilloche.svg) center / contain no-repeat; will-change: transform; animation: spin 160s linear infinite; }
+.paybg .r1 { width: 720px; height: 720px; right: -220px; top: 40px; opacity: .22; }
+.paybg .r2 { width: 460px; height: 460px; left: -200px; top: 62vh; opacity: .14; animation-direction: reverse; animation-duration: 200s; }
+.paybg .stub { width: 210px; height: 266px; background: url(/img/stub.svg) center / contain no-repeat; opacity: .5; filter: drop-shadow(0 10px 18px rgba(15,23,42,.12)); will-change: transform; animation: float 18s ease-in-out infinite alternate; }
+.paybg .s1 { right: 4vw; top: 150px; --r: 8deg; }
+.paybg .s2 { left: 2vw; top: 430px; --r: -10deg; width: 170px; height: 215px; opacity: .35; animation-duration: 22s; animation-delay: -6s; }
+.paybg .s3 { right: 16vw; top: 72vh; --r: -4deg; width: 150px; height: 190px; opacity: .28; animation-duration: 26s; animation-delay: -12s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes bandslide { to { transform: translate3d(-240px,0,0); } }
+@keyframes float { 0% { transform: translate3d(0,0,0) rotate(var(--r)); } 100% { transform: translate3d(0,-26px,0) rotate(calc(var(--r) + 3deg)); } }
+@media (max-width: 1100px) { .paybg .stub { display: none; } .paybg .r1 { width: 520px; height: 520px; right: -260px; } }
+@media (prefers-color-scheme: dark) {
+  .paybg { background:
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(52,211,153,.06) 31px 32px),
+    repeating-linear-gradient(135deg, transparent 0 7px, rgba(129,140,248,.04) 7px 8px),
+    linear-gradient(180deg, #08221c 0, var(--bg) 70vh); }
+  .paybg .ros { opacity: .16; } .paybg .r2 { opacity: .1; } .paybg .band { opacity: .3; }
+  .paybg .stub { opacity: .22; } .paybg .s2 { opacity: .16; } .paybg .s3 { opacity: .12; }
+}
 /* ---------- header */
 .site-header { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line); }
 .site-header .wrap { display: flex; align-items: center; gap: 16px; min-height: 62px; }
@@ -96,6 +116,9 @@ strong, b { color: var(--ink); }
 .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; margin: 22px 0 10px; }
 .calc.single { grid-template-columns: 1fr; }
 @media (max-width: 900px) { .calc { grid-template-columns: 1fr; } }
+/* the results panel reads like a torn-off pay slip: perforated edge + ledger rules */
+.calc .out { border-left: 2px dashed var(--line-2); background-image: repeating-linear-gradient(0deg, transparent 0 27px, color-mix(in srgb, var(--line) 55%, transparent) 27px 28px), linear-gradient(180deg, var(--surface-2), var(--surface)); }
+@media (max-width: 900px) { .calc .out { border-left: 0; border-top: 2px dashed var(--line-2); } }
 .calc form { padding: 22px; border-right: 1px solid var(--line); }
 @media (max-width: 900px) { .calc form { border-right: 0; border-bottom: 1px solid var(--line); } }
 .calc .out { padding: 22px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); min-width: 0; }
@@ -231,5 +254,5 @@ details.faq > div { padding: 0 16px 12px; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal .w, .fade { opacity: 1; transform: none; filter: none; }
 }
-@media print { .site-header, .site-footer, .cookie, .aurora, .side { display: none !important; } }
+@media print { .site-header, .site-footer, .cookie, .paybg, .side { display: none !important; } }
 .mini { font-size: 1rem; margin: .9em 0 0; letter-spacing: -.01em; }
