@@ -1,0 +1,26 @@
+{
+  // NetPay Atlas: Cloudflare Worker with static assets (free plan). Nothing here costs money.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "us-paycheck-calculator",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "node src/build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // The Worker runs only for pages and /api/*. CSS, JS, fonts and images are served free without it
+    // (the free plan allows 100,000 Worker requests a day).
+    "run_worker_first": ["/*", "!/css/*", "!/js/*", "!/fonts/*", "!/*.png", "!/*.ico", "!/*.svg", "!/site.webmanifest", "!/robots.txt", "!/sitemap.xml", "!/llms.txt"]
+  },
+  // Contact form flood guard: at most 3 messages a minute per visitor IP.
+  "ratelimits": [{ "name": "CONTACT_LIMITER", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }],
+  // Until a domain is bought, every response carries X-Robots-Tag: noindex. After connecting the domain:
+  //   1. set "CANONICAL_HOST" below (e.g. "example.com") and SITE_URL in the build environment
+  //   2. add "routes": [{ "pattern": "example.com", "custom_domain": true }, { "pattern": "www.example.com", "custom_domain": true }]
+  //   3. create a free KV namespace for contact messages and add: "kv_namespaces": [{ "binding": "CONTACT_KV", "id": "<id>" }]
+  "vars": { "CANONICAL_HOST": "" },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
