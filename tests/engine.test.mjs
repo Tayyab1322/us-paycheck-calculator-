@@ -56,5 +56,28 @@ for (const st of E.ABBR) for (const sal of [0, 15000, 52000, 98000, 250000, 1200
   if (!isFinite(r.net) || r.stateTax < 0 || r.net > sal + 0.01 || r.local < 0) { bad++; console.log('bad', st, sal, status, r.net, r.stateTax); }
 }
 if (bad) fail++; console.log(`${bad ? 'FAIL' : 'PASS'}  all ${E.ABBR.length} jurisdictions sane (${E.ABBR.length * 18} cases)`);
+// OBBBA deductions (IRS: tips $25,000, overtime $12,500/$25,000, car $10,000, senior $6,000 with 6% phase-out over $75,000)
+{
+  const ob = E.obbbaDeductions(108000, { status: 'single', tips: 8000, age65: 1 });
+  near('senior deduction phases out 6% over $75k', ob.senior, 6000 - 0.06 * 33000);
+  near('tips deduction in full under $150k', ob.tips, 8000);
+  near('extra 65+ standard deduction (single)', ob.addStd, 2050);
+  near('overtime capped at $12,500 single', E.obbbaDeductions(90000, { status: 'single', otPremium: 20000 }).overtime, 12500);
+  near('tips phase out $100 per $1,000 over $150k', E.obbbaDeductions(160000, { status: 'single', tips: 5000 }).tips, 4000);
+  near('no tips deduction married filing separately', E.obbbaDeductions(60000, { status: 'mfs', tips: 5000 }).tips, 0);
+  // tips reduce federal tax by tips x 12% at $50k
+  const a = E.paycheck({ salary: 50000, state: 'TX', periods: 26 }), b = E.paycheck({ salary: 42000, tips: 8000, state: 'TX', periods: 26 });
+  near('same gross, $8k tips lowers federal tax by $960', a.federal - b.federal, 960);
+  near('tips still pay FICA', b.socialSecurity, a.socialSecurity);
+}
+// income tax return: $80k single = $8,770 (hand check in the teardown), refund = withheld - tax
+{ const t = E.incomeTax({ wages: 80000, fedWithheld: 9500, status: 'single', state: 'TX' }); near('income tax $80k single', t.fedTotal, 8770); near('refund', t.fedRefund, 730); }
+// second job: combined $100k single vs $60k alone; this job carries the difference
+{ const w = E.w4({ salary: 60000, otherJob: 40000, state: 'TX', periods: 26 });
+  const tot = E.federalTax(100000, { status: 'single' }).totalTax, alone40 = E.federalTax(40000, { status: 'single' }).totalTax, alone60 = E.federalTax(60000, { status: 'single' }).totalTax;
+  near('W-4 Step 4(c) for a second job', w.step4c * 26, tot - alone40 - alone60, 0.6); }
+// marriage: equal incomes under the 35% bracket = no federal penalty
+{ const m = E.marriage({ a: 90000, b: 90000, state: 'TX' }); near('no federal marriage penalty for equal $90k incomes', m.joint.fed - m.single.fed, 0); }
+
 console.log(fail ? `\n${fail} FAILED` : '\nAll engine checks passed');
 process.exit(fail ? 1 : 0);

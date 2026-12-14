@@ -230,11 +230,19 @@ ${num('extra', 'Extra federal withholding', { pre: '$', value: 0, hint: 'Per pay
 ${num('kids', 'Children under 17', { value: 0, step: 1, hint: `$${E.FED.ctc.toLocaleString()} credit each (W-4 Step 3)` })}
 ${num('deps', 'Other dependents', { value: 0, step: 1, hint: '$500 credit each' })}
 </div></details>
+<details class="more"><summary>Tips, overtime, age 65+ and a second job (new 2026 rules)</summary><div class="fields" style="margin-top:12px">
+${num('tips', 'Tips per year', { pre: '$', value: 0, hint: 'Reported cash and card tips, added to your pay. Up to $25,000 is tax-free federally (2025–2028).' })}
+${num('otprem', 'Overtime premium per year', { pre: '$', value: 0, hint: 'The extra "half" of time-and-a-half. Hourly pay adds this from your overtime hours.' })}
+${num('car', 'Car loan interest per year', { pre: '$', value: 0, hint: 'New US-assembled car bought after 2024, up to $10,000 deductible.' })}
+${select('age65', 'Age 65 or older', [[0, 'No'], [1, 'Me (or one spouse)'], [2, 'Both spouses']], 0, { hint: 'Adds the $6,000 senior deduction and the extra standard deduction.' })}
+${num('otherjob', 'Second job or spouse\'s pay per year', { pre: '$', value: 0, hint: 'Pay from another W-2 job on the same return. Sets your W-4 Step 4(c).', full: true })}
+</div></details>
 </form>`;
 }
 const PAY_OUT = `<div class="out" aria-live="polite"><div class="big-lab" data-o="per">Take-home pay</div><div class="big num" data-o="net">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div>
 <h2 class="mini">Where every dollar goes</h2><div data-o="breakdown"></div>
-<details class="more"><summary>Full pay stub breakdown</summary><div data-o="detail"></div></details></div>`;
+<details class="more"><summary>Full pay stub breakdown</summary><div data-o="detail"></div></details>
+<h2 class="mini">Your 2026 W-4, filled in</h2><div data-o="w4"></div></div>`;
 
 function widget(c) {
   const out = (extra = '') => `<div class="out" aria-live="polite"><div class="big-lab" data-o="per">${extra}</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div><p class="note" data-o="verdict"></p></div>`;
@@ -281,6 +289,38 @@ ${select('mult', 'Overtime rate', [[1.5, 'Time and a half (1.5×)'], [2, 'Double
     case 'fire': return `<div class="calc"><form data-calc="fire" novalidate aria-label="FIRE calculator"><div class="fields">${num('spend', 'Yearly spending', { pre: '$', value: 50000 })}${num('have', 'Invested today', { pre: '$', value: 75000 })}${num('save', 'Saved per year', { pre: '$', value: 30000 })}${num('age', 'Current age', { value: 32 })}${num('growth', 'Real return', { suf: '%', value: 5, step: '0.1' })}${num('swr', 'Withdrawal rate', { suf: '%', value: 4, step: '0.1' })}</div></form>${out('Your FIRE number')}</div>`;
     case 'cd': return `<div class="calc"><form data-calc="cd" novalidate aria-label="CD calculator"><div class="fields">${num('deposit', 'Deposit', { pre: '$', value: 10000, full: true })}${num('apy', 'APY', { suf: '%', value: 4, step: '0.01' })}${num('months', 'Term (months)', { value: 12 })}${num('taxrate', 'Your tax rate on interest', { suf: '%', value: 22, hint: 'Federal + state bracket' })}</div></form>${out('Value at maturity')}</div>`;
     case 'mm': return `<div class="calc"><form data-calc="mm" novalidate aria-label="Money market"><div class="fields">${num('deposit', 'Starting balance', { pre: '$', value: 10000 })}${num('monthly', 'Monthly deposit', { pre: '$', value: 300 })}${num('apy', 'APY', { suf: '%', value: 3.8, step: '0.01' })}${num('years', 'Years', { value: 5 })}</div></form>${out('Balance')}</div>`;
+    case 'incometax': return `<div class="calc"><form data-calc="incometax" novalidate aria-label="Income tax and refund calculator"><div class="fields">
+${seg('status', 'Filing status', STATUS, 'single')}${select('state', 'State', stateOpts(), 'CA', { full: true })}
+${num('wages', 'W-2 wages (box 1)', { pre: '$', value: 80000, hint: 'All jobs, after 401(k)' })}${num('fedw', 'Federal tax withheld (box 2)', { pre: '$', value: 9500 })}
+${num('stw', 'State tax withheld (box 17)', { pre: '$', value: 3500 })}${num('kids', 'Children under 17', { value: 0, step: 1 })}</div>
+<details class="more"><summary>Other income, deductions and the new 2026 rules</summary><div class="fields" style="margin-top:12px">
+${num('other', 'Interest, dividends, other income', { pre: '$', value: 0 })}${num('se', 'Self-employment profit', { pre: '$', value: 0 })}${num('est', 'Estimated tax paid', { pre: '$', value: 0 })}
+${num('itemized', 'Itemized deductions', { pre: '$', value: 0, hint: 'Mortgage interest, SALT (up to $40,400), charity. Used only if bigger than the standard deduction.' })}
+${num('tips', 'Qualified tips', { pre: '$', value: 0 })}${num('otprem', 'Overtime premium', { pre: '$', value: 0 })}${num('car', 'Car loan interest', { pre: '$', value: 0 })}${select('age65', 'Age 65 or older', [[0, 'No'], [1, 'One of us'], [2, 'Both']], 0)}${num('deps', 'Other dependents', { value: 0, step: 1 })}</div></details></form>
+<div class="out" aria-live="polite"><div class="big-lab" data-o="per">Estimated federal refund</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div><div data-o="table"></div></div></div>`;
+    case 'k401': return `<div class="calc"><form data-calc="k401" novalidate aria-label="401(k) calculator"><div class="fields">
+${num('amount', 'Annual salary', { pre: '$', value: 70000 })}${num('k401', 'Your contribution', { suf: '%', value: 6, step: '0.5' })}
+${select('state', 'State', stateOpts(), 'TX', { full: true })}${seg('status', 'Filing status', STATUS, 'single')}${select('periods', 'Pay frequency', periodOpts.slice(0, 4), 26, { full: true })}
+${num('match', 'Employer match', { suf: '%', value: 50, step: '1', hint: 'Of your contribution' })}${num('upto', 'Match up to', { suf: '% of pay', value: 6, step: '0.5' })}
+${num('age', 'Your age', { value: 30, step: 1 })}${num('retire', 'Retirement age', { value: 65, step: 1 })}${num('bal', 'Current balance', { pre: '$', value: 10000 })}${num('ret', 'Yearly return', { suf: '%', value: 7, step: '0.1' })}${num('raise', 'Yearly raise', { suf: '%', value: 3, step: '0.1' })}</div></form>
+<div class="out" aria-live="polite"><div class="big-lab" data-o="per">Real cost per paycheck</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div><p class="note" data-o="verdict"></p></div></div>`;
+    case 'commission': return `<div class="calc"><form data-calc="commission" novalidate aria-label="Commission calculator"><div class="fields">
+${num('sales', 'Sales this period', { pre: '$', value: 120000, full: true })}${seg('mode', 'Commission plan', [['flat', 'Flat rate'], ['tier', 'Tiered']], 'tier')}
+<div class="full fields" data-mode="flat" hidden style="padding:0">${num('rate', 'Commission rate', { suf: '%', value: 6, step: '0.1' })}</div>
+<div class="full fields" data-mode="tier" style="padding:0">${num('t1', 'Tier 1 up to', { pre: '$', value: 50000 })}${num('r1', 'Tier 1 rate', { suf: '%', value: 5, step: '0.1' })}${num('t2', 'Tier 2 up to', { pre: '$', value: 100000 })}${num('r2', 'Tier 2 rate', { suf: '%', value: 8, step: '0.1' })}${num('r3', 'Rate above tier 2', { suf: '%', value: 10, step: '0.1', full: true })}</div>
+${num('amount', 'Base salary per year', { pre: '$', value: 45000 })}${select('state', 'State', stateOpts(), 'TX')}${seg('status', 'Filing status', STATUS, 'single')}</div></form>
+<div class="out" aria-live="polite"><div class="big-lab" data-o="per">Commission check after withholding</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div><p class="note" data-o="verdict"></p></div></div>`;
+    case 'budget': {
+      const L = [['rent', 'Rent or mortgage', 1400, 'n'], ['util', 'Utilities and phone', 250, 'n'], ['food', 'Groceries', 450, 'n'], ['car', 'Car, gas and transit', 450, 'n'], ['ins', 'Insurance and medical', 200, 'n'], ['debt', 'Minimum debt payments', 150, 'n'],
+        ['out', 'Eating out and fun', 350, 'w'], ['subs', 'Subscriptions and shopping', 200, 'w'], ['save', 'Savings and extra debt payments', 400, 's']];
+      return `<div class="calc"><form data-calc="budget" novalidate aria-label="Budget calculator"><div class="fields">
+${num('amount', 'Annual salary', { pre: '$', value: 60000 })}${select('state', 'State', stateOpts(), 'TX')}${seg('status', 'Filing status', STATUS, 'single')}${num('k401', '401(k)', { suf: '%', value: 0, step: '0.5' })}</div>
+<fieldset class="fields" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 0"><legend class="lab" style="padding:0 6px">Monthly spending</legend>${L.map(([n, l, v, g]) => num(n, l, { pre: '$', value: v, attrs: ` data-g="${g}"` })).join('')}</fieldset></form>
+<div class="out" aria-live="polite"><div class="big-lab">Left over each month</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div class="tiles" data-o="tiles"></div><div data-o="table"></div></div></div>`;
+    }
+    case 'marriage': return `<div class="calc"><form data-calc="marriage" novalidate aria-label="Marriage tax calculator"><div class="fields">
+${num('a', 'Partner 1 income', { pre: '$', value: 120000 })}${num('b', 'Partner 2 income', { pre: '$', value: 40000 })}${select('state', 'State', stateOpts(), 'CA', { full: true })}${num('kids', 'Children under 17', { value: 0, step: 1, full: true })}</div></form>
+<div class="out" aria-live="polite"><div class="big-lab" data-o="per">Marriage bonus</div><div class="big num" data-o="big">–</div><p class="sub" data-o="sub"></p><div data-o="table"></div></div></div>`;
     case 'snowball': {
       const d = [['Store card', 900, 26.9, 35], ['Visa', 4200, 22.9, 110], ['Car loan', 9500, 7.5, 260], ['', '', '', ''], ['', '', '', '']];
       const rows = d.map(([n, b, r, m], i) => { const k = i + 1; return `<fieldset class="fields" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;grid-template-columns:1fr 1fr"><legend class="lab" style="padding:0 6px">Debt ${k}</legend>
@@ -322,12 +362,36 @@ function exampleFor(c) {
     case 'fire': return '$50,000 a year ÷ 4% = <b>$1,250,000</b>. Starting from $75,000 and saving $30,000 a year at 5% real, you get there in about 22 years.';
     case 'cd': return '$10,000 in a 12-month CD at 4.00% APY grows to <b>$10,400</b>. At a 22% tax rate, $88 of the interest goes to tax.';
     case 'mm': return '$10,000 plus $300 a month for 5 years at 3.80% APY grows to about <b>$31,800</b>, of which roughly $3,800 is interest.';
+    case 'incometax': { const t = E.incomeTax({ wages: 80000, fedWithheld: 9500, state: 'CA', stateWithheld: 3500, status: 'single' });
+      return `A single filer in California with $80,000 of W-2 wages: $80,000 − $16,100 standard deduction = $63,900 taxable. Federal tax = 10% × $12,400 + 12% × $38,000 + 22% × $13,500 = <b>${money(t.fedTotal)}</b>. With $9,500 withheld, the federal refund is <b>${money(t.fedRefund)}</b>; California tax is ${money(t.stateTax)}.`; }
+    case 'k401': { const a = r({ salary: 70000, state: 'TX' }), b = r({ salary: 70000, state: 'TX', k401Pct: 6 });
+      return `Putting 6% of a $70,000 Texas salary ($4,200 a year, ${money(4200 / 26, 2)} per biweekly check) into a traditional 401(k) lowers take-home by only <b>${money((a.net - b.net) / 26, 2)}</b> per paycheck, because it skips ${money(4200 - (a.net - b.net))} of federal income tax. A 50% match up to 6% adds $2,100 a year.`; }
+    case 'commission': { const c = 50000 * .05 + 50000 * .08 + 20000 * .10, b = E.bonus({ salary: 45000, state: 'TX', periods: 26 }, c);
+      return `$120,000 of sales on a 5% / 8% / 10% tiered plan: 5% × $50,000 + 8% × $50,000 + 10% × $20,000 = <b>${money(c)}</b> commission. Paid as a separate check in Texas, withholding takes 22% federal plus 7.65% FICA, leaving <b>${money(b.netCheck)}</b>.`; }
+    case 'budget': { const x = r({ salary: 60000, state: 'TX' }); const m = x.net / 12;
+      return `$60,000 in Texas is <b>${money(m)}</b> a month after tax (single). The 50/30/20 rule gives ${money(m * .5)} for needs, ${money(m * .3)} for wants and ${money(m * .2)} for savings and extra debt payments.`; }
+    case 'marriage': { const m = E.marriage({ a: 120000, b: 40000, state: 'CA' });
+      return `Partners earning $120,000 and $40,000 in California pay ${money(m.single.total)} federal and state income tax as two single filers, and ${money(m.joint.total)} filing jointly: a marriage <b>${m.penalty < 0 ? 'bonus' : 'penalty'} of ${money(Math.abs(m.penalty))}</b> a year.`; }
     case 'snowball': return 'Three debts ($900 at 26.9%, $4,200 at 22.9%, $9,500 at 7.5%) with $200 extra a month: the snowball clears the store card first, then the Visa, then the car loan.';
   }
   return '';
 }
 
 // ------------------------------------------------------------------ calculator pages
+// "Check our math": the $80,000 example worked line by line, so anyone can verify the federal figure by hand.
+function mathBlock() {
+  const r = E.paycheck({ salary: 80000, state: 'TX', status: 'single', periods: 26 });
+  const b = E.FED.brackets.single, std = E.FED.std.single, taxable = 80000 - std;
+  const t1 = b[1][0] * b[0][1], t2 = (b[2][0] - b[1][0]) * b[1][1], t3 = (taxable - b[2][0]) * b[2][1];
+  return `<h2>Check our math: $80,000, single, ${YEAR}</h2>
+<div class="example"><ol>
+<li>Taxable income: $80,000 − ${money(std)} standard deduction = <b>${money(taxable)}</b>.</li>
+<li>Federal tax: 10% × ${money(b[1][0])} = ${money(t1)}, plus 12% × ${money(b[2][0] - b[1][0])} = ${money(t2)}, plus 22% × ${money(taxable - b[2][0])} = ${money(t3)}. Total <b>${money(t1 + t2 + t3)}</b>.</li>
+<li>Social Security 6.2% = ${money(r.socialSecurity)}; Medicare 1.45% = ${money(r.medicare)}.</li>
+<li>Take-home in a no-income-tax state like Texas: <b>${money(r.net)}</b> a year, ${money(r.net / 26, 2)} every two weeks.</li></ol>
+<p class="note">Some popular calculators show a much smaller federal figure for the same salary. You can check any of them against the IRS brackets this way.</p></div>`;
+}
+
 function calcPage(c) {
   const p = c.slug + '/';
   const [bc, bcLD] = crumbs([['', 'Home'], ['calculators/', 'Calculators'], [p, c.short]]);
@@ -343,6 +407,7 @@ ${bc}
 ${widget(c)}
 <div class="grid2"><article class="article fade">
 <h2>How this calculator works</h2>${c.how}
+${c.slug === 'take-home-pay-calculator' ? mathBlock() : ''}
 ${ex ? `<h2>Worked example</h2><div class="example"><p>${ex}</p></div>` : ''}
 ${faqHTML}
 <h2>Related calculators</h2><div class="cards">${related.map((x) => `<a class="card" href="/${x.slug}/"><span class="tag">${x.tag}</span><h3>${esc(x.short)}</h3><p>${esc(x.card)}</p></a>`).join('')}</div>
@@ -489,6 +554,9 @@ ${core.map((c) => `<a class="card" href="/${c.slug}/"><span class="tag">${c.tag}
 <h2>How the paycheck calculator works</h2>
 <p>It annualizes your pay, applies the ${YEAR} federal withholding method from IRS Publication 15-T for a 2020-or-later W-4, adds Social Security and Medicare, then your state's income tax and employee payroll taxes, and divides by your number of paychecks. Pre-tax 401(k) contributions lower income tax but not FICA; Section 125 health premiums lower both.</p>
 <div class="formula">Take-home = gross − pre-tax deductions − federal income tax − Social Security − Medicare − state &amp; local tax − state payroll taxes − after-tax deductions</div>
+<h2>New for 2026: tips, overtime, seniors and second jobs</h2>
+<p>Open "Tips, overtime, age 65+ and a second job" under the calculator. Tips up to $25,000, the overtime premium up to $12,500 ($25,000 joint), car loan interest up to $10,000 and $6,000 per person 65+ are deductible on your federal return for 2025 to 2028. The calculator applies them as if you claimed them on your W-4, and fills in your W-4 Step 3 and Step 4 numbers so your paychecks match. Add a second job or your spouse's pay and it works out the extra withholding (Step 4c) that stops a surprise bill in April.</p>
+${mathBlock()}
 ${faqHTML}
 ${sourcesBlock()}
 </article>${sideBox('')}</div>
@@ -513,7 +581,7 @@ ${scripts(calc)}`;
 function calculatorsHub() {
   const groups = {};
   CALCS.forEach((c) => (groups[c.tag] = groups[c.tag] || []).push(c));
-  const order = ['Core tool', 'Paycheck', 'Salary', 'Hourly', 'Freelance', 'FIRE', 'Savings', 'Debt'];
+  const order = ['Core tool', 'Paycheck', 'Tax', 'Salary', 'Hourly', 'Freelance', 'FIRE', 'Savings', 'Debt'];
   const body = `<p class="lead">Every calculator on ${BRAND}, free and private: the maths runs in your browser and nothing you type is sent anywhere.</p>
 <h2>Paycheck calculators</h2><div class="cards"><a class="card" href="/"><span class="tag">Paycheck</span><h3>Paycheck calculator</h3><p>Take-home pay for any state, salary or hourly.</p></a></div>
 ${order.filter((g) => groups[g]).map((g) => `<h2>${g === 'Core tool' ? 'Pay decisions' : g}</h2><div class="cards">${groups[g].map((c) => `<a class="card" href="/${c.slug}/"><span class="tag">${c.tag}</span><h3>${esc(c.short)}</h3><p>${esc(c.card)}</p></a>`).join('')}</div>`).join('')}

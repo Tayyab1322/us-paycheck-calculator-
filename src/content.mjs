@@ -245,6 +245,80 @@ export const CALCS = [
       ['How often is money market interest paid?', 'Most banks compound daily and credit interest monthly. APY already includes that compounding.'],
       ['Is money market interest taxable?', 'Yes, as ordinary income, reported on Form 1099-INT (accounts) or 1099-DIV (funds).']
     ]
+  },
+  {
+    slug: 'income-tax-calculator', widget: 'incometax', short: 'Income tax and refund', tag: 'Tax',
+    title: 'Income Tax Calculator 2026: Federal and State Refund Estimator',
+    desc: 'Estimate your 2026 federal and state income tax, and whether you get a refund or owe, from your W-2. Includes the new tips, overtime and senior deductions.',
+    h1: 'Income tax calculator: will you get a refund or owe?',
+    card: 'Federal + state tax for the year, and your refund or bill.',
+    how: `<p>Enter your W-2 wages (box 1), the federal tax already withheld (box 2) and the state tax withheld (box 17). The calculator builds a simplified 2026 Form 1040: income, minus the standard deduction (or your itemized total if it is bigger), minus the new One Big Beautiful Bill deductions for tips, overtime, car loan interest and age 65+. It applies the 2026 brackets and the child tax credit, including the refundable part.</p>
+<p>Your state return uses the same income with your state's 2026 brackets, deductions and exemptions. Refund = tax withheld and paid minus tax owed. A negative number means you owe.</p>
+<p>Not modeled: the alternative minimum tax, the net investment income tax, education and child care credits, and capital gains rates. If those apply to you, treat this as a first estimate.</p>`,
+    faqs: [
+      ['How do I know if I will get a tax refund?', 'Add up the federal tax withheld on all your W-2s (box 2) and any estimated payments. If that is more than your total tax for the year, the difference comes back as a refund. This calculator does that comparison for federal and state tax at the same time.'],
+      ['Why is my refund smaller this year?', 'Common reasons: a raise or bonus pushed more income into a higher bracket, a second job that withholds as if it were your only job, or a W-4 change. The new 2025 to 2028 deductions for tips, overtime and seniors can make refunds larger if your W-4 did not account for them.'],
+      ['Do I pay state tax on my tips and overtime?', 'Usually yes. The tips and overtime deductions are federal. Only a few states have copied them, so this calculator does not apply them to state tax.'],
+      ['What is the difference between withholding and tax owed?', 'Withholding is an advance payment taken from each paycheck. Tax owed is the real bill worked out on your return. Your refund or balance due is the gap between the two.']
+    ]
+  },
+  {
+    slug: '401k-calculator', widget: 'k401', short: '401(k) paycheck impact', tag: 'Paycheck',
+    title: '401(k) Calculator: Paycheck Impact and Retirement Balance (2026)',
+    desc: 'See what a 401(k) contribution really costs per paycheck after the tax savings, your employer match, and how big your balance could grow by retirement.',
+    h1: '401(k) calculator: what it costs per paycheck, and what it grows to',
+    card: 'What 6% really costs per paycheck, plus your match.',
+    how: `<p>A traditional 401(k) contribution comes out before federal income tax (and before state tax everywhere except Pennsylvania), so it lowers your take-home by less than the amount you save. The calculator runs your paycheck twice, with and without the contribution, and shows the real difference.</p>
+<p>The growth projection adds your contribution and your employer match every year, raises your salary by the rate you choose, caps contributions at the 2026 limit ($24,500, plus $8,000 catch-up at 50+ or $11,250 at ages 60 to 63) and compounds at your expected return. Results are in future dollars.</p>`,
+    faqs: [
+      ['How much will a 401(k) contribution reduce my paycheck?', 'Less than the contribution. If you are in the 22% federal bracket and pay 5% state tax, every $100 you put in lowers take-home by about $73. Social Security and Medicare still apply to 401(k) money.'],
+      ['How much should I put in my 401(k)?', 'At least enough to get the full employer match, because the match is an instant return. Many planners suggest saving 10% to 15% of pay in total, counting the match.'],
+      ['What is the 401(k) limit for 2026?', '$24,500 of your own contributions. At age 50 and over you can add $8,000, and at ages 60 to 63 the catch-up is $11,250. Employer contributions do not count toward your $24,500.'],
+      ['Should I choose Roth or traditional?', 'Traditional saves tax now; Roth saves tax later. A Roth contribution lowers your paycheck by the full amount, because it comes out after tax. If you expect a higher tax rate in retirement, Roth often wins.']
+    ]
+  },
+  {
+    slug: 'commission-calculator', widget: 'commission', short: 'Commission after tax', tag: 'Paycheck',
+    title: 'Commission Calculator: Commission Pay and Take-Home After Tax',
+    desc: 'Calculate flat or tiered commission on your sales, then see the check after federal 22% withholding, FICA and state tax, and your total pay for the year.',
+    h1: 'Commission calculator, with take-home after tax',
+    card: 'Flat or tiered commission, and the check after tax.',
+    how: `<p>Enter your sales and either one flat rate or up to three tiers (for example 5% on the first $50,000, 8% on the next $50,000 and 10% above that). The calculator adds up the commission tier by tier.</p>
+<p>Commission paid separately from salary is a supplemental wage, so employers usually withhold federal tax at a flat 22%, plus Social Security, Medicare and state tax. The calculator shows that check and the tax you will really owe on it at your bracket when you file.</p>`,
+    faqs: [
+      ['How is commission taxed?', 'Commission is ordinary income. Paid with your salary, it is withheld like salary. Paid separately, most employers withhold a flat 22% federal tax plus FICA and state tax. On your return it is taxed at your normal bracket.'],
+      ['What is a tiered commission?', 'A plan where the rate rises as you sell more: for example 5% on the first $50,000 of sales and 8% on everything above. Only the sales inside each tier earn that tier\'s rate.'],
+      ['Is commission taxed more than salary?', 'No. It can look that way because of the 22% flat withholding, but the tax you owe is the same as on salary. Any extra withholding comes back as a refund.']
+    ]
+  },
+  {
+    slug: 'budget-calculator', widget: 'budget', short: 'Budget from take-home', tag: 'Salary',
+    title: 'Budget Calculator: 50/30/20 Budget From Your Real Take-Home Pay',
+    desc: 'Build a monthly budget from your real after-tax pay in your state, not a guessed tax rate. Compare your spending with the 50/30/20 rule and see what is left.',
+    h1: 'Budget calculator built on your real take-home pay',
+    card: '50/30/20 budget starting from your real net pay.',
+    how: `<p>Most budget tools ask you to guess your tax rate. This one starts from your salary and state, works out your 2026 take-home pay with the same engine as our paycheck calculator, and divides it by 12.</p>
+<p>Enter your monthly spending. The calculator groups it into needs (housing, utilities, groceries, transport, insurance, minimum debt payments), wants (eating out, fun, subscriptions) and savings, and compares each group with the 50/30/20 rule: 50% of take-home for needs, 30% for wants, 20% for savings and extra debt payments.</p>`,
+    faqs: [
+      ['What is the 50/30/20 rule?', 'A simple budget split of after-tax income: 50% for needs, 30% for wants and 20% for savings and paying down debt. It is a starting point, not a law. In high-rent cities needs often take 60% or more.'],
+      ['How much rent can I afford on my salary?', 'A common guide is 30% of gross income, but a safer one is about a third of take-home pay. On $60,000 in Texas that is roughly $1,400 a month. This calculator shows the share your rent takes of real take-home.'],
+      ['Should I budget on gross or net pay?', 'Net. You can only spend what reaches your bank account, after taxes, 401(k) and benefits.']
+    ]
+  },
+  {
+    slug: 'marriage-tax-calculator', widget: 'marriage', short: 'Marriage tax penalty', tag: 'Tax',
+    title: 'Marriage Tax Calculator 2026: Penalty or Bonus, Federal and State',
+    desc: 'See whether getting married raises or lowers your 2026 federal and state income tax: two single returns vs married filing jointly vs married filing separately.',
+    h1: 'Marriage tax calculator: penalty or bonus?',
+    card: 'Single vs married joint vs separate, with state tax.',
+    how: `<p>Enter each partner's income. The calculator works out the 2026 federal and state income tax three ways: as two single filers (head of household for the partner who claims the children), married filing jointly, and married filing separately.</p>
+<p>A <b>marriage bonus</b> usually happens when one partner earns much more than the other: joint brackets are twice as wide, so the higher income falls into lower brackets. A <b>marriage penalty</b> can appear when both earn high, similar incomes, and in some states whose joint brackets are not twice the single ones.</p>
+<p>Married filing separately is rarely cheaper, and it rules out the new tips, overtime and senior deductions, but it can make sense for income-driven student loan payments or to keep finances apart.</p>`,
+    faqs: [
+      ['Is there a marriage penalty in 2026?', 'For most couples, no: federal joint brackets are exactly double the single ones up to the 35% bracket. A penalty mainly hits very high earners (the 37% bracket starts at $768,700 joint, not double $640,600), couples who lose head of household status, and residents of some states.'],
+      ['Should we file jointly or separately?', 'Jointly saves money for most couples. Separately can help when one spouse has large medical bills, or for income-driven student loan repayment. This calculator shows both.'],
+      ['Does marriage affect state taxes?', 'Yes. States set their own married brackets. Where joint brackets are less than double the single ones, two similar earners can pay more after marrying.']
+    ]
   }
 ];
 

@@ -256,3 +256,8 @@ details.faq > div { padding: 0 16px 12px; }
 }
 @media print { .site-header, .site-footer, .cookie, .paybg, .side { display: none !important; } }
 .mini { font-size: 1rem; margin: .9em 0 0; letter-spacing: -.01em; }
+/* shareable result link */
+.share { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.btn-ghost { font: inherit; font-size: .9rem; font-weight: 600; color: var(--brand-ink, var(--ink)); background: var(--surface); border: 1.5px solid var(--line-2); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.btn-ghost:hover { border-color: var(--brand); }
+.share-msg { font-size: .85rem; color: var(--ink-3); word-break: break-all; }

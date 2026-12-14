@@ -49,12 +49,14 @@
     var amount = val(f, prefix + 'amount', 0) || 0;
     var hours = val(f, prefix + 'hours', 40) || 0, ot = val(f, prefix + 'ot', 0) || 0;
     var salary = type === 'hourly' ? amount * (hours + ot * 1.5) * 52 : amount;
+    var otPrem = (val(f, 'otprem', 0) || 0) + (type === 'hourly' ? amount * 0.5 * ot * 52 : 0);
     var st = val(f, prefix + 'state', f.getAttribute('data-state') || 'TX');
     return {
       salary: salary, state: st, status: val(f, 'status', 'single'), periods: periods,
       k401Pct: val(f, prefix + 'k401', 0), health: (val(f, prefix + 'health', 0) || 0) * periods, postTax: (val(f, prefix + 'posttax', 0) || 0) * periods,
       kids: val(f, 'kids', 0), otherDeps: val(f, 'deps', 0), extraWithholding: val(f, 'extra', 0),
-      nyc: val(f, prefix + 'nyc', false), county: val(f, prefix + 'county', 'Montgomery'), localRate: val(f, prefix + 'local', 0)
+      nyc: val(f, prefix + 'nyc', false), county: val(f, prefix + 'county', 'Montgomery'), localRate: val(f, prefix + 'local', 0),
+      tips: val(f, 'tips', 0) || 0, otPremium: otPrem, carInterest: val(f, 'car', 0) || 0, age65: +val(f, 'age65', 0) || 0, otherJob: val(f, 'otherjob', 0) || 0
     };
   }
 
@@ -126,7 +128,30 @@
       '<div class="tile"><span>Monthly take-home</span><b>' + money(r.net / 12, 0) + '</b></div>');
     put(root, 'breakdown', breakdownHTML(r));
     put(root, 'detail', detailRows(r));
+    put(root, 'w4', w4HTML(o));
   };
+
+  // W-4 helper: the boxes to fill in on Form W-4 so withholding matches this estimate
+  function w4HTML(o) {
+    var w = E.w4(o), ob = w.obbba, per = PERSHORT[o.periods] ? PERSHORT[o.periods].toLowerCase() : 'per paycheck';
+    var parts4b = [];
+    if (ob.tips) parts4b.push('tips ' + money(ob.tips, 0));
+    if (ob.overtime) parts4b.push('overtime ' + money(ob.overtime, 0));
+    if (ob.car) parts4b.push('car loan interest ' + money(ob.car, 0));
+    if (ob.senior) parts4b.push('senior deduction ' + money(ob.senior, 0));
+    if (ob.addStd) parts4b.push('extra 65+ standard deduction ' + money(ob.addStd, 0));
+    var rows = [
+      ['Step 1(c): filing status', { single: 'Single', married: 'Married filing jointly', hoh: 'Head of household' }[o.status] || o.status],
+      ['Step 2: multiple jobs', w.step2 ? 'Leave the box unchecked and use Step 4(c) below on this job only' : 'Nothing (one job)'],
+      ['Step 3: dependents', w.step3 ? money(w.step3, 0) + (w.highIncome ? ' (income is above $200,000 / $400,000, so the credit may be reduced)' : '') : '$0'],
+      ['Step 4(a): other income', money(w.step4a, 0)],
+      ['Step 4(b): deductions', money(w.step4b, 0) + (parts4b.length ? ' (' + parts4b.join(', ') + ')' : '')],
+      ['Step 4(c): extra withholding', money(w.step4c, 2) + ' ' + per + (w.step4cJob && Math.abs(w.step4c - w.step4cJob) > 0.005 ? ' (' + money(w.step4cJob, 2) + ' of it covers your other job)' : (w.step4cJob ? ' (covers the tax on your other job)' : ''))]
+    ];
+    return '<div class="tbl-wrap"><table class="data"><thead><tr><th scope="col">W-4 line</th><th scope="col">Enter</th></tr></thead><tbody>' +
+      rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="note">Give the new W-4 to your employer\'s payroll team. The tips, overtime, car loan and senior amounts apply to federal tax only; your state still taxes them in most cases.</p>';
+  }
 
   C.allstates = function (f, root) {
     var salary = val(f, 'amount', 75000), status = val(f, 'status', 'single'), periods = +val(f, 'periods', 26);
@@ -330,6 +355,121 @@
     put(root, 'verdict', 'Snowball payoff order: ' + sb.order.map(function (x) { return esc(x.name) + ' (month ' + x.paidAt + ')'; }).join(', ') + '.');
   };
 
+  // ---------- new tools: income tax, 401(k), commission, budget, marriage
+  function tbl(head, rows) {
+    return '<div class="tbl-wrap"><table class="data"><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td>' + (i ? c : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function tile(label, v) { return '<div class="tile"><span>' + esc(label) + '</span><b>' + v + '</b></div>'; }
+
+  C.incometax = function (f, root) {
+    var o = { status: val(f, 'status', 'single'), state: val(f, 'state', 'CA'), wages: val(f, 'wages', 0) || 0, fedWithheld: val(f, 'fedw', 0) || 0, stateWithheld: val(f, 'stw', 0) || 0,
+      kids: val(f, 'kids', 0) || 0, otherDeps: val(f, 'deps', 0) || 0, otherIncome: val(f, 'other', 0) || 0, seIncome: val(f, 'se', 0) || 0, estPaid: val(f, 'est', 0) || 0,
+      itemized: val(f, 'itemized', 0) || 0, tips: val(f, 'tips', 0) || 0, otPremium: val(f, 'otprem', 0) || 0, carInterest: val(f, 'car', 0) || 0, age65: +val(f, 'age65', 0) || 0 };
+    var t = E.incomeTax(o);
+    put(root, 'per', t.fedRefund >= 0 ? 'Estimated federal refund' : 'Estimated federal tax you owe');
+    roll(root, 'big', Math.abs(t.fedRefund), function (x) { return money(x, 0); });
+    put(root, 'sub', esc(t.stateName) + ': ' + (t.stateRefund >= 0 ? 'refund of about <b>' + money(t.stateRefund, 0) + '</b>' : 'you owe about <b>' + money(-t.stateRefund, 0) + '</b>') + '. Total income tax ' + money(t.fedTotal + t.stateTax, 0) + ', an effective rate of ' + pct(t.effective) + '.');
+    put(root, 'tiles', tile('Federal tax owed', money(t.fedTotal, 0)) + tile('State + local tax', money(t.stateTax, 0)) + tile('Federal bracket', pct(t.marginal, 0)) + tile('Taxable income', money(t.taxable, 0)));
+    var ob = t.obbba, rows = [['Total income', money(t.income, 0)], ['Adjusted gross income', money(t.agi, 0)], ['Deductions (standard or itemized + new 2026 deductions)', money(t.deduction, 0)]];
+    if (ob.total) rows.push(['  of which tips / overtime / car loan / 65+', money(ob.total, 0)]);
+    rows.push(['Taxable income', money(t.taxable, 0)], ['Income tax before credits', money(t.fedIncomeTax, 0)], ['Credits used', '−' + money(t.credits, 0)]);
+    if (t.actc) rows.push(['Refundable child tax credit', '−' + money(t.actc, 0)]);
+    if (t.seTax) rows.push(['Self-employment tax', money(t.seTax, 0)]);
+    rows.push(['Total federal tax', '<b>' + money(t.fedTotal, 0) + '</b>'], ['Withheld and paid', money(o.fedWithheld + o.estPaid, 0)], [t.fedRefund >= 0 ? 'Federal refund' : 'Federal balance due', '<b>' + money(Math.abs(t.fedRefund), 0) + '</b>']);
+    put(root, 'table', tbl(['Federal return (simplified 1040)', 'Amount'], rows));
+  };
+
+  C.k401 = function (f, root) {
+    var o = payInput(f), pctC = val(f, 'k401', 0) || 0;
+    var a = E.paycheck(Object.assign({}, o, { k401Pct: 0 })), b = E.paycheck(o);
+    var cost = (a.net - b.net) / b.periods, contrib = b.k401;
+    var matchRate = (val(f, 'match', 0) || 0) / 100, upto = (val(f, 'upto', 0) || 0) / 100;
+    var match = o.salary * Math.min(pctC / 100, upto) * matchRate;
+    var age = val(f, 'age', 30) || 30, ret = val(f, 'retire', 65) || 65, bal = val(f, 'bal', 0) || 0, r = (val(f, 'ret', 7) || 0) / 100, g = (val(f, 'raise', 3) || 0) / 100;
+    var sal = o.salary, total = 0;
+    for (var y = age; y < ret; y++) {
+      var lim = E.FED.k401Limit + (y >= 60 && y <= 63 ? E.FED.k401CatchUp6063 : (y >= 50 ? E.FED.k401CatchUp : 0));
+      var c = Math.min(sal * pctC / 100, lim), m = sal * Math.min(pctC / 100, upto) * matchRate;
+      bal = bal * (1 + r) + c + m; total += c + m; sal *= 1 + g;
+    }
+    roll(root, 'big', cost, function (x) { return money(x, 2); });
+    put(root, 'sub', 'You save <b>' + money(contrib / b.periods, 2) + '</b> per paycheck, but take-home drops by only ' + money(cost, 2) + ': taxes cover the other ' + money(contrib / b.periods - cost, 2) + '.');
+    put(root, 'tiles', tile('Your contribution / yr', money(contrib, 0)) + tile('Employer match / yr', money(match, 0)) + tile('Tax saved / yr', money(contrib - (a.net - b.net), 0)) + tile('Balance at ' + ret, money(bal, 0)));
+    put(root, 'verdict', pctC < upto * 100 && matchRate > 0 ? 'You are leaving match money on the table: contributing ' + (upto * 100) + '% would add ' + money(o.salary * (upto - pctC / 100) * matchRate, 0) + ' a year from your employer.' :
+      'Projection: ' + money(total, 0) + ' contributed by you and your employer over ' + Math.max(0, ret - age) + ' years, growing to about ' + money(bal, 0) + ' at ' + pct(r, 1) + ' a year (future dollars, before tax on withdrawal).');
+  };
+
+  C.commission = function (f, root) {
+    var mode = val(f, 'mode', 'tier');
+    f.querySelectorAll('[data-mode]').forEach(function (x) { x.hidden = x.getAttribute('data-mode') !== mode; });
+    var s = val(f, 'sales', 0) || 0, c = 0, parts = [];
+    if (mode === 'flat') { c = s * (val(f, 'rate', 0) || 0) / 100; parts.push(['All sales', s, val(f, 'rate', 0), c]); }
+    else {
+      var t1 = val(f, 't1', 0) || 0, t2 = Math.max(t1, val(f, 't2', 0) || 0), r1 = (val(f, 'r1', 0) || 0) / 100, r2 = (val(f, 'r2', 0) || 0) / 100, r3 = (val(f, 'r3', 0) || 0) / 100;
+      var a = Math.min(s, t1), b = Math.max(0, Math.min(s, t2) - t1), d = Math.max(0, s - t2);
+      parts = [['Up to ' + money(t1, 0), a, r1 * 100, a * r1], [money(t1, 0) + ' to ' + money(t2, 0), b, r2 * 100, b * r2], ['Above ' + money(t2, 0), d, r3 * 100, d * r3]];
+      c = a * r1 + b * r2 + d * r3;
+    }
+    var o = { salary: val(f, 'amount', 0) || 0, state: val(f, 'state', 'TX'), status: val(f, 'status', 'single'), periods: 26 };
+    var bo = E.bonus(o, c, 0);
+    roll(root, 'big', bo.netCheck, function (x) { return money(x, 0); });
+    put(root, 'sub', 'Commission earned: <b>' + money(c, 2) + '</b> (' + pct(s ? c / s : 0, 2) + ' of sales). Total pay for the year with your base: ' + money(o.salary + c, 0) + '.');
+    put(root, 'tiles', tile('Federal withheld (22%)', money(bo.fedWithheld, 0)) + tile('Social Security + Medicare', money(bo.ss + bo.medicare, 0)) + tile('State + local', money(bo.state, 0)) + tile('Federal tax really owed', money(bo.fedOwed, 0)));
+    put(root, 'verdict', tbl(['Tier', 'Sales', 'Rate', 'Commission'], parts.map(function (p) { return [p[0], money(p[1], 0), (+p[2]).toFixed(2) + '%', money(p[3], 2)]; })) +
+      (Math.abs(bo.refundEffect) > 5 ? (bo.refundEffect > 0 ? 'Withholding takes about ' + money(bo.refundEffect, 0) + ' more federal tax than you owe on this commission; it comes back at tax time.' : 'Your bracket is above 22%, so expect about ' + money(-bo.refundEffect, 0) + ' more federal tax when you file.') : ''));
+  };
+
+  C.budget = function (f, root) {
+    var o = payInput(f), r = E.paycheck(o), m = r.net / 12, g = { n: 0, w: 0, s: 0 };
+    f.querySelectorAll('[data-g]').forEach(function (box) { var i = box.querySelector('input'); g[box.getAttribute('data-g')] += parseFloat(i.value) || 0; });
+    var spent = g.n + g.w + g.s, left = m - spent, rent = val(f, 'rent', 0) || 0;
+    roll(root, 'big', left, function (x) { return money(x, 0); });
+    put(root, 'sub', 'Take-home in ' + esc(r.stateName) + ': <b>' + money(m, 0) + ' a month</b> after ' + money((r.totalTax) / 12, 0) + ' of tax. ' + (left < 0 ? 'You are spending ' + money(-left, 0) + ' more than you earn.' : 'Rent takes ' + pct(m ? rent / m : 0, 0) + ' of take-home.'));
+    put(root, 'tiles', tile('Needs (target 50%)', pct(m ? g.n / m : 0, 0)) + tile('Wants (target 30%)', pct(m ? g.w / m : 0, 0)) + tile('Savings (target 20%)', pct(m ? (g.s + Math.max(0, left)) / m : 0, 0)));
+    put(root, 'table', tbl(['Group', 'You spend', '50/30/20 target', 'Difference'], [['Needs', money(g.n, 0), money(m * .5, 0), money(m * .5 - g.n, 0)], ['Wants', money(g.w, 0), money(m * .3, 0), money(m * .3 - g.w, 0)], ['Savings + extra debt', money(g.s, 0), money(m * .2, 0), money(m * .2 - g.s, 0)]]));
+  };
+
+  C.marriage = function (f, root) {
+    var m = E.marriage({ a: val(f, 'a', 0) || 0, b: val(f, 'b', 0) || 0, state: val(f, 'state', 'CA'), kids: val(f, 'kids', 0) || 0 });
+    var bonus = -m.penalty;
+    put(root, 'per', Math.abs(bonus) < 1 ? 'No marriage penalty or bonus' : bonus > 0 ? 'Marriage bonus per year' : 'Marriage penalty per year');
+    roll(root, 'big', Math.abs(bonus), function (x) { return money(x, 0); });
+    var best = m.joint.total <= m.mfs.total ? 'jointly' : 'separately';
+    put(root, 'sub', 'Filing ' + best + ' is cheapest for you. Married filing separately costs ' + money(m.mfs.total - m.joint.total, 0) + ' more than jointly.');
+    put(root, 'table', tbl(['Income tax per year', 'Two single returns', 'Married, jointly', 'Married, separately'], [
+      ['Federal', money(m.single.fed, 0), money(m.joint.fed, 0), money(m.mfs.fed, 0)], [esc(m.stateName), money(m.single.state, 0), money(m.joint.state, 0), money(m.mfs.state, 0)],
+      ['Total', '<b>' + money(m.single.total, 0) + '</b>', '<b>' + money(m.joint.total, 0) + '</b>', '<b>' + money(m.mfs.total, 0) + '</b>']]));
+  };
+
+  // ---------- shareable results: inputs live in the URL (?amount=80000&state=CA), so any result can be bookmarked or sent
+  function formState(f) {
+    var o = {};
+    Array.prototype.forEach.call(f.elements, function (el) {
+      if (!el.name || el.type === 'submit' || el.type === 'button') return;
+      if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; return; }
+      o[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
+    });
+    return o;
+  }
+  function applyState(f, q) {
+    q.forEach(function (v, k) {
+      var el = f.elements[k]; if (!el || k.length > 20) return;
+      v = String(v).slice(0, 40);
+      if (el.length && !el.tagName) { for (var i = 0; i < el.length; i++) el[i].checked = el[i].value === v; }
+      else if (el.type === 'checkbox') el.checked = v === '1';
+      else if (el.tagName === 'SELECT') { if (Array.prototype.some.call(el.options, function (op) { return op.value === v; })) el.value = v; }
+      else if (el.type === 'number') { if (isFinite(parseFloat(v))) el.value = v; }
+      else el.value = v;
+    });
+  }
+  function shareURL(f, defaults) {
+    var now = formState(f), q = new URLSearchParams();
+    Object.keys(now).forEach(function (k) { if (now[k] !== defaults[k]) q.set(k, now[k]); });
+    var s = q.toString();
+    return location.pathname + (s ? '?' + s : '');
+  }
+
   // ---------- sortable tables (all-states)
   document.addEventListener('click', function (e) {
     var b = e.target.closest('th button[data-sort]'); if (!b) return;
@@ -348,10 +488,31 @@
   });
 
   // ---------- wire up every calculator on the page
-  document.querySelectorAll('form[data-calc]').forEach(function (f) {
+  var forms = document.querySelectorAll('form[data-calc]');
+  forms.forEach(function (f) {
     var fn = C[f.getAttribute('data-calc')], root = f.closest('.calc') || document;
     if (!fn) return;
-    var run = function () { try { fn(f, root); } catch (err) { if (window.console) console.warn(err); } };
+    var defaults = formState(f), timer;
+    if (forms.length === 1 && location.search) {
+      applyState(f, new URLSearchParams(location.search));
+      var now = formState(f); // open any folded section that holds a value from the link
+      f.querySelectorAll('details').forEach(function (d) { d.querySelectorAll('[name]').forEach(function (el) { if (now[el.name] !== defaults[el.name]) d.open = true; }); });
+    }
+    var outBox = root.querySelector('.out');
+    if (outBox && forms.length === 1) {
+      var bar = document.createElement('div'); bar.className = 'share';
+      bar.innerHTML = '<button type="button" class="btn-ghost">Copy link to this result</button><span class="share-msg" role="status"></span>';
+      outBox.appendChild(bar);
+      bar.querySelector('button').addEventListener('click', function () {
+        var url = location.origin + shareURL(f, defaults), msg = bar.querySelector('.share-msg');
+        var done = function () { msg.textContent = 'Link copied'; setTimeout(function () { msg.textContent = ''; }, 2500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { msg.textContent = url; }); else msg.textContent = url;
+      });
+    }
+    var run = function () {
+      try { fn(f, root); } catch (err) { if (window.console) console.warn(err); }
+      if (forms.length === 1 && history.replaceState) { clearTimeout(timer); timer = setTimeout(function () { history.replaceState(null, '', shareURL(f, defaults)); }, 400); }
+    };
     f.addEventListener('input', run); f.addEventListener('change', run);
     f.addEventListener('submit', function (e) { e.preventDefault(); run(); });
     run();

@@ -10,12 +10,23 @@
 
   // ---------------------------------------------------------------- federal (IRS Rev. Proc. 2025-32, IR-2025-103)
   var FED = {
-    std: { single: 16100, married: 32200, hoh: 24150 },
+    std: { single: 16100, married: 32200, hoh: 24150, mfs: 16100 },
+    addStd65: { unmarried: 2050, married: 1650 },   // extra standard deduction per person 65+ (Rev. Proc. 2025-32)
     brackets: {
       single:  [[0, .10], [12400, .12], [50400, .22], [105700, .24], [201775, .32], [256225, .35], [640600, .37]],
       married: [[0, .10], [24800, .12], [100800, .22], [211400, .24], [403550, .32], [512450, .35], [768700, .37]],
-      hoh:     [[0, .10], [17700, .12], [67450, .22], [105700, .24], [201750, .32], [256200, .35], [640600, .37]]
+      hoh:     [[0, .10], [17700, .12], [67450, .22], [105700, .24], [201750, .32], [256200, .35], [640600, .37]],
+      mfs:     [[0, .10], [12400, .12], [50400, .22], [105700, .24], [201775, .32], [256225, .35], [384350, .37]]
     },
+    // One Big Beautiful Bill Act deductions, tax years 2025-2028 (IRS newsroom, IR-2025-81). Taken on the return or claimed on W-4 Step 4(b).
+    obbba: {
+      tips: 25000, tipsOT: { s: 150000, m: 300000 }, tipsRate: .1,          // $100 per $1,000 of MAGI over the threshold
+      overtime: { s: 12500, m: 25000 },
+      car: 10000, carFrom: { s: 100000, m: 200000 }, carRate: .2,           // $200 per $1,000 over
+      senior: 6000, seniorFrom: { s: 75000, m: 150000 }, seniorRate: .06    // 6% of MAGI over
+    },
+    ctcPhase: { s: 200000, m: 400000 }, ctcRefundable: 1700,               // $50 per $1,000 over; refundable part (ACTC) per child
+    k401CatchUp: 8000, k401CatchUp6063: 11250,
     ctc: 2200,          // child tax credit per child under 17 (W-4 Step 3)
     otherDep: 500,      // credit for other dependents
     ssRate: .062, ssWageBase: 184500,   // SSA, Oct 2025
@@ -123,17 +134,43 @@
     return r;
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function fs(status) { return status === 'married' ? 'm' : 's'; } // state tables: HoH uses single
+  function fs(status) { return status === 'married' ? 'm' : 's'; } // mfs uses the single table too // state tables: HoH uses single
 
   // ---------------------------------------------------------------- federal income tax (annual estimate)
   // Matches IRS Pub. 15-T's percentage method for a 2020-or-later W-4 with no Step 2 box: the tables subtract the
   // standard deduction, so annualized withholding = tax on (wages - pre-tax deductions - standard deduction) - credits.
+  // OBBBA deductions for a given MAGI. Married filing separately cannot take tips, overtime or the senior deduction.
+  function obbbaDeductions(magi, o) {
+    var st = o.status || 'single', m = st === 'married' ? 'm' : 's', mfs = st === 'mfs', B = FED.obbba;
+    var over = function (from) { return Math.max(0, magi - from); };
+    var tips = mfs ? 0 : Math.max(0, Math.min(+o.tips || 0, B.tips) - B.tipsRate * over(B.tipsOT[m]));
+    var ot = mfs ? 0 : Math.max(0, Math.min(+o.otPremium || 0, B.overtime[m]) - B.tipsRate * over(B.tipsOT[m]));
+    var car = Math.max(0, Math.min(+o.carInterest || 0, B.car) - B.carRate * over(B.carFrom[m]));
+    var n65 = Math.max(0, Math.min(+o.age65 || 0, st === 'married' ? 2 : 1));
+    var senior = mfs ? 0 : Math.max(0, n65 * B.senior - B.seniorRate * over(B.seniorFrom[m]));
+    var addStd = n65 * (st === 'married' || mfs ? FED.addStd65.married : FED.addStd65.unmarried);
+    return { tips: tips, overtime: ot, car: car, senior: senior, addStd: addStd, total: tips + ot + car + senior + addStd };
+  }
+  // Annual federal income tax. The standard deduction comes off as in IRS Pub. 15-T. OBBBA deductions are applied as if
+  // claimed on W-4 Step 4(b). With another job (o.otherJob), the tax on the combined income is split so this job carries
+  // everything above what the other job withholds on its own: that extra is the W-4 Step 4(c) amount.
   function federalTax(wages, o) {
     var st = o.status || 'single';
-    var taxable = Math.max(0, wages + (o.otherIncome || 0) - (o.extraDeductions || 0) - FED.std[st]);
+    var other = Math.max(0, +o.otherJob || 0);
+    var magi = wages + (+o.otherIncome || 0) + other;
+    var ob = obbbaDeductions(magi, o);
+    var ded = FED.std[st] + (+o.extraDeductions || 0) + ob.total;
+    if (o.itemized && +o.itemized > FED.std[st] + ob.addStd) ded = +o.itemized + ob.total - ob.addStd; // itemizers lose only the extra 65+ standard amount
+    var taxable = Math.max(0, magi - ded);
     var tax = bracketTax(taxable, FED.brackets[st]);
-    var credits = (o.kids || 0) * FED.ctc + (o.otherDeps || 0) * FED.otherDep;
-    return { taxable: taxable, beforeCredits: tax, credits: Math.min(credits, tax), tax: Math.max(0, tax - credits), marginal: marginal(taxable, FED.brackets[st]) };
+    var credits = (+o.kids || 0) * FED.ctc + (+o.otherDeps || 0) * FED.otherDep;
+    if (o.ctcPhaseout) credits = Math.max(0, credits - Math.ceil(Math.max(0, magi - FED.ctcPhase[st === 'married' ? 'm' : 's']) / 1000) * 50);
+    var usedCredits = Math.min(credits, tax);
+    var total = Math.max(0, tax - credits);
+    var otherAlone = other ? bracketTax(Math.max(0, other - FED.std[st]), FED.brackets[st]) : 0;
+    var thisJob = Math.max(0, total - otherAlone);
+    return { taxable: taxable, beforeCredits: tax, credits: usedCredits, creditsAll: credits, tax: thisJob, totalTax: total, otherJobTax: otherAlone,
+             marginal: marginal(taxable, FED.brackets[st]), obbba: ob, deduction: ded, magi: magi };
   }
 
   // ---------------------------------------------------------------- state income tax (annual estimate)
@@ -214,7 +251,7 @@
   //      postTax (annual after-tax deductions), nyc (bool), county, localRate (%) }
   function paycheck(o) {
     o = o || {};
-    var gross = Math.max(0, +o.salary || 0), periods = +o.periods || 26, st = o.state || 'TX';
+    var gross = Math.max(0, +o.salary || 0) + Math.max(0, +o.tips || 0), periods = +o.periods || 26, st = o.state || 'TX';
     var k401 = Math.min(Math.max(0, o.k401Pct != null && o.k401Pct !== '' ? gross * o.k401Pct / 100 : (+o.k401 || 0)), FED.k401Limit, gross);
     var health = Math.min(Math.max(0, +o.health || 0), gross - k401);
     var ficaWages = Math.max(0, gross - health);
@@ -236,7 +273,7 @@
       federal: fed.tax + extraW, federalMarginal: fed.marginal, fedTaxable: fed.taxable,
       socialSecurity: ss, medicare: med + addl, stateTax: sTax.tax, stateMarginal: sTax.marginal, stateTaxable: sTax.taxable,
       local: local, statePayroll: pay, statePayrollTotal: payTotal, k401: k401, health: health, postTax: postTax,
-      totalTax: taxes, net: net,
+      totalTax: taxes, net: net, fed: fed, tips: Math.max(0, +o.tips || 0),
       effectiveRate: gross ? taxes / gross : 0,
       // marginal rate on the next dollar of pay (federal + state + FICA), used for raise and bonus maths
       marginalAll: 0
@@ -244,6 +281,64 @@
     r.perPeriod = function (v) { return v / periods; };
     return r;
   }
+  // W-4 helper: the numbers to write on Form W-4 (2026) for this job.
+  function w4(o) {
+    o = o || {};
+    var r = paycheck(o), st = o.status || 'single';
+    var alone = paycheck(Object.assign({}, o, { otherJob: 0 }));
+    var step4c = Math.max(0, (r.federal - (Math.max(0, +o.extraWithholding || 0) * r.periods)) - (alone.federal - (Math.max(0, +o.extraWithholding || 0) * r.periods)));
+    var ob = r.fed.obbba;
+    return {
+      step2: (+o.otherJob || 0) > 0,
+      step3: (+o.kids || 0) * FED.ctc + (+o.otherDeps || 0) * FED.otherDep,
+      step4a: +o.otherIncome || 0,
+      step4b: Math.round((+o.extraDeductions || 0) + ob.total),
+      step4c: (step4c / r.periods) + Math.max(0, +o.extraWithholding || 0),
+      step4cJob: step4c / r.periods,
+      obbba: ob, highIncome: r.fed.magi > (st === 'married' ? 400000 : 200000), result: r
+    };
+  }
+
+  // Full-year income tax estimate (federal + state) with refund or balance due, like a simplified 1040.
+  function incomeTax(o) {
+    o = o || {};
+    var st = o.status || 'single', code = o.state || 'TX';
+    var wages = Math.max(0, +o.wages || 0), other = Math.max(0, +o.otherIncome || 0), se = Math.max(0, +o.seIncome || 0);
+    var seT = se ? selfEmployment(se, { w2Wages: wages, status: st }) : { seTax: 0, deduction: 0 };
+    var fo = Object.assign({}, o, { otherIncome: other + se - seT.deduction, ctcPhaseout: true, otherJob: 0, extraDeductions: 0 });
+    var fed = federalTax(wages, fo);
+    // refundable additional child tax credit: unused child credit, up to $1,700 a child and 15% of earned income over $2,500
+    var childCredit = (+o.kids || 0) * FED.ctc, unused = Math.max(0, Math.min(childCredit, fed.creditsAll) - fed.credits);
+    var actc = Math.min(unused, (+o.kids || 0) * FED.ctcRefundable, Math.max(0, (wages + se - 2500) * .15));
+    var fedTotal = fed.totalTax + seT.seTax - actc;
+    var stWages = wages + other + se - seT.deduction;
+    var sTax = stateTax(code, stWages, o), local = localTax(code, stWages, sTax.taxable, o);
+    var fedPaid = (+o.fedWithheld || 0) + (+o.estPaid || 0), stPaid = +o.stateWithheld || 0;
+    return {
+      income: wages + other + se, agi: wages + other + se - seT.deduction, deduction: fed.deduction, taxable: fed.taxable,
+      fedIncomeTax: fed.beforeCredits, credits: fed.credits, actc: actc, seTax: seT.seTax, fedTotal: fedTotal, obbba: fed.obbba,
+      fedRefund: fedPaid - fedTotal, stateTax: sTax.tax + local, stateRefund: stPaid - sTax.tax - local, stateName: S[code] ? S[code].n : code,
+      marginal: fed.marginal, effective: (wages + other + se) ? (fedTotal + sTax.tax + local) / (wages + other + se) : 0
+    };
+  }
+
+  // Marriage penalty or bonus: two single (or HoH) returns vs married filing jointly vs separately.
+  function marriage(o) {
+    var a = Math.max(0, +o.a || 0), b = Math.max(0, +o.b || 0), kids = +o.kids || 0, code = o.state || 'TX';
+    function ret(wages, status, k) {
+      var f = federalTax(wages, { status: status, kids: k, ctcPhaseout: true });
+      var s = stateTax(code, wages, { status: status, kids: k });
+      return { fed: f.totalTax, state: s.tax, total: f.totalTax + s.tax };
+    }
+    var hi = a >= b;
+    var sa = ret(a, kids && hi ? 'hoh' : 'single', hi ? kids : 0), sb = ret(b, kids && !hi ? 'hoh' : 'single', hi ? 0 : kids);
+    var jt = ret(a + b, 'married', kids);
+    var ma = ret(a, 'mfs', hi ? kids : 0), mb = ret(b, 'mfs', hi ? 0 : kids);
+    var single = { fed: sa.fed + sb.fed, state: sa.state + sb.state, total: sa.total + sb.total };
+    var mfs = { fed: ma.fed + mb.fed, state: ma.state + mb.state, total: ma.total + mb.total };
+    return { single: single, joint: jt, mfs: mfs, penalty: jt.total - single.total, stateName: S[code] ? S[code].n : code };
+  }
+
   // marginal take-home on extra pay: compute precisely by difference
   function extraPay(o, extra) {
     var a = paycheck(o), b = paycheck(Object.assign({}, o, { salary: (+o.salary || 0) + extra }));
@@ -280,6 +375,7 @@
     federal: [
       ['IRS: tax year 2026 inflation adjustments (Rev. Proc. 2025-32)', 'https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill'],
       ['IRS Publication 15-T, Federal Income Tax Withholding Methods (2026)', 'https://www.irs.gov/publications/p15t'],
+      ['IRS: One Big Beautiful Bill Act deductions for tips, overtime, car loan interest and seniors', 'https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors'],
       ['IRS Publication 15 (Circular E), Employer\'s Tax Guide', 'https://www.irs.gov/publications/p15'],
       ['IRS: Topic 751, Social Security and Medicare withholding rates', 'https://www.irs.gov/taxtopics/tc751'],
       ['SSA: 2026 contribution and benefit base ($184,500)', 'https://www.ssa.gov/oact/cola/cbb.html']
@@ -303,6 +399,6 @@
     VA: 'https://www.tax.virginia.gov/', WA: 'https://dor.wa.gov/', WV: 'https://tax.wv.gov/', WI: 'https://www.revenue.wi.gov/', WY: 'https://revenue.wyo.gov/' };
 
   var api = { TAX_YEAR: TAX_YEAR, DATA_CHECKED: DATA_CHECKED, FED: FED, STATES: S, ABBR: ABBR, MD_COUNTIES: MD_COUNTIES, NYC: NYC, SOURCES: SOURCES, DOR: DOR,
-    bracketTax: bracketTax, federalTax: federalTax, stateTax: stateTax, paycheck: paycheck, extraPay: extraPay, bonus: bonus, selfEmployment: selfEmployment };
+    bracketTax: bracketTax, federalTax: federalTax, stateTax: stateTax, paycheck: paycheck, w4: w4, incomeTax: incomeTax, marriage: marriage, obbbaDeductions: obbbaDeductions, extraPay: extraPay, bonus: bonus, selfEmployment: selfEmployment };
   root.PayEngine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
