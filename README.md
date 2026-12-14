@@ -1,4 +1,4 @@
-# Take Home Pay Atlas (working name)
+# 50 State Paycheck (working name)
 
 Free US paycheck and salary calculators for all 50 states and DC, tax year 2026. A static site built by one
 Node script (no dependencies) and hosted on Cloudflare Workers with static assets, the same setup as CalcTakeoff.

@@ -1,4 +1,4 @@
-/* Take Home Pay Atlas site script: cookie consent, phone menu, light micro-interactions, contact form. No dependencies. */
+/* 50 State Paycheck site script: cookie consent, phone menu, light micro-interactions, contact form. No dependencies. */
 (function () {
   'use strict';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

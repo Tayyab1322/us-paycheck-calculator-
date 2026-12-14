@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static site builder for Take Home Pay Atlas. No dependencies: `node src/build.mjs` writes dist/.
+// Static site builder for 50 State Paycheck. No dependencies: `node src/build.mjs` writes dist/.
 // The same tax engine (src/engine.js) runs here (static tables, worked examples) and in the browser.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
 
 // ------------------------------------------------------------------ site settings (change the domain here once one is bought)
-const SITE = (process.env.SITE_URL || 'https://takehomepayatlas.com').replace(/\/$/, '');
-const BRAND = 'Take Home Pay Atlas';
+const SITE = (process.env.SITE_URL || 'https://50statepaycheck.com').replace(/\/$/, '');
+const BRAND = '50 State Paycheck';
 const REVIEWER = { name: 'Tayyab Ali', role: 'Former accountant (payroll and salary processing)', path: 'about/tayyab-ali/' };
 const TURNSTILE_SITEKEY = ''; // public Turnstile site key (safe in front end); the secret lives only in Cloudflare
 const YEAR = E.TAX_YEAR;
@@ -93,7 +93,7 @@ function header(p) {
 <a class="skip" href="#main">Skip to content</a>
 <div class="paybg" aria-hidden="true"><i class="glow"></i><i class="band"></i><i class="ros r1"></i><i class="ros r2"></i><i class="stub s1"></i><i class="stub s2"></i><i class="stub s3"></i></div>
 <header class="site-header"><div class="wrap">
-<a class="logo" href="/" aria-label="${BRAND} home">${LOGO('lg1')}<span>TakeHomePay <b>Atlas</b></span></a>
+<a class="logo" href="/" aria-label="${BRAND} home">${LOGO('lg1')}<span>50 State <b>Paycheck</b></span></a>
 <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <nav class="nav" id="nav" aria-label="Main">${links}</nav>
 </div></header>`;
@@ -103,7 +103,7 @@ function footer() {
   const states = ['texas', 'california', 'florida', 'new-york', 'illinois', 'pennsylvania'].map((s) => { const k = E.ABBR.find((a) => E.STATES[a].slug === s); return `<li><a href="/${s}-paycheck-calculator/">${E.STATES[k].n}</a></li>`; }).join('');
   return `<footer class="site-footer"><div class="wrap">
 <div class="foot">
-<div><a class="logo" href="/">${LOGO('lg2')}<span>TakeHomePay <b>Atlas</b></span></a>
+<div><a class="logo" href="/">${LOGO('lg2')}<span>50 State <b>Paycheck</b></span></a>
 <p>Free US paycheck and salary calculators for all 50 states and DC. ${YEAR} federal and state tax figures, reviewed by ${REVIEWER.name}, former accountant.</p></div>
 <div><h2>Tools</h2><ul><li><a href="/">Paycheck calculator</a></li><li><a href="/take-home-pay-calculator/">Take-home by state</a></li><li><a href="/job-offer-comparison-calculator/">Compare job offers</a></li><li><a href="/pay-raise-calculator/">Raise reality check</a></li><li><a href="/bonus-tax-calculator/">Bonus tax</a></li><li><a href="/calculators/">All calculators</a></li></ul></div>
 <div><h2>States</h2><ul>${states}<li><a href="/#states">All 50 states + DC</a></li></ul></div>
@@ -587,7 +587,7 @@ function calculatorsHub() {
 ${order.filter((g) => groups[g]).map((g) => `<h2>${g === 'Core tool' ? 'Pay decisions' : g}</h2><div class="cards">${groups[g].map((c) => `<a class="card" href="/${c.slug}/"><span class="tag">${c.tag}</span><h3>${esc(c.short)}</h3><p>${esc(c.card)}</p></a>`).join('')}</div>`).join('')}
 <h2>State paycheck calculators</h2><ul class="states">${E.ABBR.map((k) => `<li><a href="/${E.STATES[k].slug}-paycheck-calculator/">${E.STATES[k].n}</a></li>`).join('')}</ul>`;
   const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: CALCS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${c.slug}/`, name: c.short })) };
-  prosePage('calculators/', 'All Paycheck, Salary and Savings Calculators | Take Home Pay Atlas', 'Every free calculator on Take Home Pay Atlas: paycheck and take-home pay for all 50 states, raises, bonuses, overtime, salary conversions, FIRE and savings.', 'All calculators', body, { ld: [itemList], priority: 0.8 });
+  prosePage('calculators/', 'All Paycheck, Salary and Savings Calculators | 50 State Paycheck', 'Every free calculator on 50 State Paycheck: paycheck and take-home pay for all 50 states, raises, bonuses, overtime, salary conversions, FIRE and savings.', 'All calculators', body, { ld: [itemList], priority: 0.8 });
 }
 
 function methodology() {
@@ -619,7 +619,7 @@ function methodology() {
 <h2>All sources</h2>
 <ul class="sources">${[...E.SOURCES.federal, ...E.SOURCES.states].map(([t, u]) => `<li><a href="${u}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
 <h3>State tax agencies</h3><ul class="states">${E.ABBR.map((k) => `<li><a href="${E.DOR[k]}" rel="noopener">${S[k].n}</a></li>`).join('')}</ul>`;
-  prosePage('methodology/', `Methodology and Sources: How We Calculate Your Paycheck (${YEAR})`, `How Take Home Pay Atlas calculates take-home pay: ${YEAR} IRS withholding method, FICA, state tax data, sources, review process, assumptions and limits.`, 'Methodology and sources', body, { priority: 0.6, crumb: 'Methodology' });
+  prosePage('methodology/', `Methodology and Sources: How We Calculate Your Paycheck (${YEAR})`, `How 50 State Paycheck calculates take-home pay: ${YEAR} IRS withholding method, FICA, state tax data, sources, review process, assumptions and limits.`, 'Methodology and sources', body, { priority: 0.6, crumb: 'Methodology' });
 }
 
 function about() {
@@ -747,7 +747,7 @@ function extras() {
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 `);
-  fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: 'TakeHomePay', start_url: '/', display: 'standalone', background_color: '#f6f7fb', theme_color: '#0b7a55',
+  fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: '50StatePay', start_url: '/', display: 'standalone', background_color: '#f6f7fb', theme_color: '#0b7a55',
     icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 }
 

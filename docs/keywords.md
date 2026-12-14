@@ -49,4 +49,4 @@ Keywords Everywhere (RankyTools) could not be used: it asks for a CAPTCHA on eve
 - **NC:** the North Carolina page leads with "NC" because the short form gets 5 times the searches.
 - **Hourly to salary:** "hr to salary" was dropped from that page's title. Semrush shows only 880 searches a month.
 - **Bonus, raise and salary increase pages** are the next easiest (KD 29-33).
-- **Domain:** no domain bought. Unregistered .coms on 14 Dec 2026 included takehomepayatlas.com and 50statepaycheck.com.
+- **Domain:** no domain bought. Unregistered .coms on 14 Dec 2026 included 50statepaycheck.com and 50statepaycheck.com.

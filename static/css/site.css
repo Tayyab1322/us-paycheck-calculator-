@@ -1,4 +1,4 @@
-/* Take Home Pay Atlas. One stylesheet, no framework. Light by default, dark follows the device setting. */
+/* 50 State Paycheck. One stylesheet, no framework. Light by default, dark follows the device setting. */
 @font-face { font-family: Inter; src: url(../fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   color-scheme: light;
