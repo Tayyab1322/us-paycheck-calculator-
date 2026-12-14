@@ -1,4 +1,4 @@
-// Cloudflare Worker for NetPay Atlas. Static files in dist/ are served directly by Workers static assets;
+// Cloudflare Worker for Take Home Pay Atlas. Static files in dist/ are served directly by Workers static assets;
 // this script runs only for page requests and /api/* (see run_worker_first in wrangler.jsonc).
 import { handleContact } from '../functions/api/contact.js';
 

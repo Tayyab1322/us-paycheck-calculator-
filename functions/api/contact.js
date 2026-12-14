@@ -54,7 +54,7 @@ export async function handleContact(request, env) {
   }
   if (canEmail) {
     try {
-      await env.EMAIL.send({ from: env.CONTACT_FROM, to: env.CONTACT_TO, replyTo: email, subject: `[NetPay Atlas] ${topic} from ${name}`.slice(0, 150), text: `${topic}\nFrom: ${name} <${email}>\nSent: ${at}\n\n${message}` });
+      await env.EMAIL.send({ from: env.CONTACT_FROM, to: env.CONTACT_TO, replyTo: email, subject: `[Take Home Pay Atlas] ${topic} from ${name}`.slice(0, 150), text: `${topic}\nFrom: ${name} <${email}>\nSent: ${at}\n\n${message}` });
       sent = true;
     } catch (e) { console.log('contact email failed', String(e)); }
   }

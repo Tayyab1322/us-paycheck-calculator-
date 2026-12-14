@@ -1,5 +1,5 @@
 {
-  // NetPay Atlas: Cloudflare Worker with static assets (free plan). Nothing here costs money.
+  // Take Home Pay Atlas: Cloudflare Worker with static assets (free plan). Nothing here costs money.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "us-paycheck-calculator",
   "main": "worker/index.js",

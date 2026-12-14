@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static site builder for NetPay Atlas. No dependencies: `node src/build.mjs` writes dist/.
+// Static site builder for Take Home Pay Atlas. No dependencies: `node src/build.mjs` writes dist/.
 // The same tax engine (src/engine.js) runs here (static tables, worked examples) and in the browser.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,8 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
 
 // ------------------------------------------------------------------ site settings (change the domain here once one is bought)
-const SITE = (process.env.SITE_URL || 'https://netpayatlas.com').replace(/\/$/, '');
-const BRAND = 'NetPay Atlas';
+const SITE = (process.env.SITE_URL || 'https://takehomepayatlas.com').replace(/\/$/, '');
+const BRAND = 'Take Home Pay Atlas';
 const REVIEWER = { name: 'Tayyab Ali', role: 'Former accountant (payroll and salary processing)', path: 'about/tayyab-ali/' };
 const TURNSTILE_SITEKEY = ''; // public Turnstile site key (safe in front end); the secret lives only in Cloudflare
 const YEAR = E.TAX_YEAR;
@@ -93,7 +93,7 @@ function header(p) {
 <a class="skip" href="#main">Skip to content</a>
 <div class="paybg" aria-hidden="true"><i class="glow"></i><i class="band"></i><i class="ros r1"></i><i class="ros r2"></i><i class="stub s1"></i><i class="stub s2"></i><i class="stub s3"></i></div>
 <header class="site-header"><div class="wrap">
-<a class="logo" href="/" aria-label="${BRAND} home">${LOGO('lg1')}<span>NetPay <b>Atlas</b></span></a>
+<a class="logo" href="/" aria-label="${BRAND} home">${LOGO('lg1')}<span>TakeHomePay <b>Atlas</b></span></a>
 <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 <nav class="nav" id="nav" aria-label="Main">${links}</nav>
 </div></header>`;
@@ -103,7 +103,7 @@ function footer() {
   const states = ['texas', 'california', 'florida', 'new-york', 'illinois', 'pennsylvania'].map((s) => { const k = E.ABBR.find((a) => E.STATES[a].slug === s); return `<li><a href="/${s}-paycheck-calculator/">${E.STATES[k].n}</a></li>`; }).join('');
   return `<footer class="site-footer"><div class="wrap">
 <div class="foot">
-<div><a class="logo" href="/">${LOGO('lg2')}<span>NetPay <b>Atlas</b></span></a>
+<div><a class="logo" href="/">${LOGO('lg2')}<span>TakeHomePay <b>Atlas</b></span></a>
 <p>Free US paycheck and salary calculators for all 50 states and DC. ${YEAR} federal and state tax figures, reviewed by ${REVIEWER.name}, former accountant.</p></div>
 <div><h2>Tools</h2><ul><li><a href="/">Paycheck calculator</a></li><li><a href="/take-home-pay-calculator/">Take-home by state</a></li><li><a href="/job-offer-comparison-calculator/">Compare job offers</a></li><li><a href="/pay-raise-calculator/">Raise reality check</a></li><li><a href="/bonus-tax-calculator/">Bonus tax</a></li><li><a href="/calculators/">All calculators</a></li></ul></div>
 <div><h2>States</h2><ul>${states}<li><a href="/#states">All 50 states + DC</a></li></ul></div>
@@ -397,10 +397,10 @@ const STATE_NOTES = {
 
 function statePage(k) {
   const s = E.STATES[k], slug = `${s.slug}-paycheck-calculator/`;
-  let title = `${s.n} Paycheck Calculator ${YEAR}: Take-Home Pay After Tax`;
-  if (title.length > 62) title = `${s.n} Paycheck Calculator ${YEAR}: Take-Home Pay`;
-  let desc = `Free ${s.n} paycheck calculator for ${YEAR}: take-home pay after federal, FICA${s.none ? '' : ' and ' + s.n + ' state'} taxes for salary or hourly pay. Reviewed by a former accountant.`;
-  if (desc.length > 160) desc = `Free ${s.n} paycheck calculator for ${YEAR}: take-home pay after federal, FICA and state taxes, salary or hourly. Reviewed by a former accountant.`;
+  let title = `${s.n} Paycheck Calculator ${YEAR}: Salary & Take Home Pay`;
+  if (title.length > 62) title = `${s.n} Paycheck & Salary Calculator ${YEAR}`;
+  let desc = `Free ${s.n} paycheck and salary calculator for ${YEAR}: take home pay after federal, FICA${s.none ? '' : ' and ' + s.n + ' state'} taxes, salary or hourly. Reviewed by an accountant.`;
+  if (desc.length > 160) desc = `Free ${s.n} paycheck and salary calculator for ${YEAR}: take home pay after federal, FICA and state taxes, salary or hourly.`;
   const salaries = [40000, 60000, 75000, 100000, 150000];
   const rows = salaries.map((sal) => E.paycheck({ salary: sal, state: k, status: 'single', periods: 26, county: 'Montgomery' }));
   const r75 = rows[2];
@@ -423,6 +423,7 @@ ${header(slug)}
 <main id="main" class="wrap">
 ${bc}
 <section class="hero"><span class="eyebrow">${s.none ? 'No state income tax' : 'State income tax'} · ${YEAR}</span>${revealH1(`${s.n} paycheck calculator`, [s.n.split(' ')[0]])}${trust()}
+<p class="lead">Use it as a ${s.n} salary calculator or ${s.n} take home pay calculator: enter a salary or hourly wage and see your ${s.n} paycheck after tax.</p>
 <div class="answer"><div class="k">Quick answer</div><p>On a <b>$75,000</b> salary a single filer in ${s.n} takes home <b>${money(r75.net)}</b> a year (${money(r75.net / 26, 2)} every two weeks) in ${YEAR}. ${facts[0]}</p></div></section>
 <div class="calc">${paycheckForm({ fixedState: k })}${PAY_OUT}</div>
 <div class="grid2"><article class="article fade">
@@ -454,8 +455,8 @@ ${scripts(true)}`;
 
 // ------------------------------------------------------------------ home
 function home() {
-  const title = `Paycheck Calculator ${YEAR}: Take-Home Pay in All 50 States`;
-  const desc = `Free ${YEAR} paycheck calculator for every US state. See take-home pay after federal, FICA and state taxes, and where every dollar of your paycheck goes.`;
+  const title = `Paycheck Calculator ${YEAR}: Salary & Take Home Pay, All 50 States`;
+  const desc = `Free ${YEAR} paycheck and salary calculator for every US state. See your take home pay after federal, FICA and state taxes, and where every dollar goes.`;
   const tx = E.paycheck({ salary: 60000, state: 'TX', periods: 26 });
   const faqs = [
     ['How do I calculate my take-home pay?', `Start with gross pay for the period, subtract pre-tax deductions (401(k), health premiums), then federal income tax (IRS Pub. 15-T), Social Security (6.2%), Medicare (1.45%), and state and local tax. For example, $60,000 in Texas leaves a single filer <b>${money(tx.net)}</b> a year, ${money(tx.net / 26, 2)} per biweekly check.`],
@@ -475,8 +476,8 @@ function home() {
 ${header('')}
 <main id="main" class="wrap">
 <section class="hero"><span class="eyebrow">${YEAR} tax year · all 50 states + DC</span>
-${revealH1('What you really take home, in every state', ['take', 'home,'])}
-<p class="lead">A free paycheck calculator that shows where every dollar goes: federal tax, Social Security, Medicare, state and local tax, and what lands in your bank. Built on IRS and state ${YEAR} figures.</p>${trust()}</section>
+${revealH1('Paycheck calculator: what you really take home', ['take', 'home'])}
+<p class="lead">A free paycheck, salary and take home pay calculator that shows where every dollar goes: federal tax, Social Security, Medicare, state and local tax, and what lands in your bank. Built on IRS and state ${YEAR} figures.</p>${trust()}</section>
 <div class="calc">${paycheckForm()}${PAY_OUT}</div>
 <section class="fade"><h2>Tools the payroll sites don't give you</h2><div class="cards">
 ${core.map((c) => `<a class="card" href="/${c.slug}/"><span class="tag">${c.tag}</span><h3>${esc(c.short)}</h3><p>${esc(c.card)}</p></a>`).join('')}
@@ -517,7 +518,7 @@ function calculatorsHub() {
 ${order.filter((g) => groups[g]).map((g) => `<h2>${g === 'Core tool' ? 'Pay decisions' : g}</h2><div class="cards">${groups[g].map((c) => `<a class="card" href="/${c.slug}/"><span class="tag">${c.tag}</span><h3>${esc(c.short)}</h3><p>${esc(c.card)}</p></a>`).join('')}</div>`).join('')}
 <h2>State paycheck calculators</h2><ul class="states">${E.ABBR.map((k) => `<li><a href="/${E.STATES[k].slug}-paycheck-calculator/">${E.STATES[k].n}</a></li>`).join('')}</ul>`;
   const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: CALCS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${c.slug}/`, name: c.short })) };
-  prosePage('calculators/', 'All Paycheck, Salary and Savings Calculators | NetPay Atlas', 'Every free calculator on NetPay Atlas: paycheck and take-home pay for all 50 states, raises, bonuses, overtime, salary conversions, FIRE and savings.', 'All calculators', body, { ld: [itemList], priority: 0.8 });
+  prosePage('calculators/', 'All Paycheck, Salary and Savings Calculators | Take Home Pay Atlas', 'Every free calculator on Take Home Pay Atlas: paycheck and take-home pay for all 50 states, raises, bonuses, overtime, salary conversions, FIRE and savings.', 'All calculators', body, { ld: [itemList], priority: 0.8 });
 }
 
 function methodology() {
@@ -549,7 +550,7 @@ function methodology() {
 <h2>All sources</h2>
 <ul class="sources">${[...E.SOURCES.federal, ...E.SOURCES.states].map(([t, u]) => `<li><a href="${u}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>
 <h3>State tax agencies</h3><ul class="states">${E.ABBR.map((k) => `<li><a href="${E.DOR[k]}" rel="noopener">${S[k].n}</a></li>`).join('')}</ul>`;
-  prosePage('methodology/', `Methodology and Sources: How We Calculate Your Paycheck (${YEAR})`, `How NetPay Atlas calculates take-home pay: ${YEAR} IRS withholding method, FICA, state tax data, sources, review process, assumptions and limits.`, 'Methodology and sources', body, { priority: 0.6, crumb: 'Methodology' });
+  prosePage('methodology/', `Methodology and Sources: How We Calculate Your Paycheck (${YEAR})`, `How Take Home Pay Atlas calculates take-home pay: ${YEAR} IRS withholding method, FICA, state tax data, sources, review process, assumptions and limits.`, 'Methodology and sources', body, { priority: 0.6, crumb: 'Methodology' });
 }
 
 function about() {
@@ -677,7 +678,7 @@ function extras() {
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 `);
-  fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: 'NetPay', start_url: '/', display: 'standalone', background_color: '#f6f7fb', theme_color: '#0b7a55',
+  fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: 'TakeHomePay', start_url: '/', display: 'standalone', background_color: '#f6f7fb', theme_color: '#0b7a55',
     icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 }
 

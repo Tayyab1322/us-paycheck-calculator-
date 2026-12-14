@@ -1,4 +1,4 @@
-/* NetPay Atlas calculators. Every calculation runs in the browser with PayEngine (js/engine.js). Nothing is sent anywhere. */
+/* Take Home Pay Atlas calculators. Every calculation runs in the browser with PayEngine (js/engine.js). Nothing is sent anywhere. */
 (function () {
   'use strict';
   var E = window.PayEngine;

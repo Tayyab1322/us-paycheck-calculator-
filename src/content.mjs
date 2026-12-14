@@ -4,11 +4,11 @@
 export const CALCS = [
   {
     slug: 'take-home-pay-calculator', widget: 'allstates', short: 'Take-home pay by state', tag: 'Core tool',
-    title: 'Take-Home Pay Calculator: One Salary in All 50 States (2026)',
-    desc: 'See your take-home pay for one salary in all 50 states and DC, ranked from highest to lowest. 2026 federal, FICA and state taxes. Free, no sign-up.',
-    h1: 'Take-home pay in all 50 states for one salary',
+    title: 'Take Home Pay Calculator 2026: Salary After Tax in All 50 States',
+    desc: 'Free take home pay calculator: see your salary after tax in all 50 states and DC, ranked highest to lowest, with 2026 federal, FICA and state taxes.',
+    h1: 'Take home pay calculator: one salary in all 50 states',
     card: 'Rank every state by what one salary actually pays you.',
-    how: `<p>Enter one salary and filing status. The calculator runs the same 2026 federal tax, Social Security and Medicare for every state, then adds each state's income tax and employee payroll taxes (disability, paid family leave, unemployment). States are ranked by what is left.</p>
+    how: `<p>Enter one salary and filing status. The calculator runs the same 2026 federal tax, Social Security and Medicare for every state, then adds each state's income tax and employee payroll taxes (disability, paid family leave, unemployment). States are ranked by what is left. It works as a salary after tax calculator and a wages after tax calculator for any US state.</p>
 <p>Federal tax and FICA are identical everywhere, so the gap between states is purely state and local tax. Nine states have no tax on wages: Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington and Wyoming. Washington and Alaska still take small payroll deductions.</p>`,
     faqs: [
       ['Which state has the highest take-home pay?', 'For most salaries the states with no wage income tax (Texas, Florida, Nevada, South Dakota, Tennessee, Wyoming, New Hampshire) tie at the top, followed closely by Alaska and Washington, which take small payroll deductions. The table above ranks them for your salary.'],
@@ -32,9 +32,9 @@ export const CALCS = [
   },
   {
     slug: 'pay-raise-calculator', widget: 'raise', short: 'Raise reality check', tag: 'Core tool',
-    title: 'Pay Raise Calculator: How Much of Your Raise You Actually Keep',
-    desc: 'Raise reality check: see how much of a pay raise reaches your bank account after federal, state and FICA taxes, per paycheck and per year, and against inflation.',
-    h1: 'Raise reality check: how much of your raise you keep',
+    title: 'Pay Raise Calculator: Percent Raise and How Much You Keep',
+    desc: 'Pay raise calculator by percentage or dollar amount: see how much of a raise reaches your bank after federal, state and FICA taxes, and against inflation.',
+    h1: 'Pay raise calculator: how much of your raise you keep',
     card: 'See how much of a raise reaches your bank after tax and inflation.',
     how: `<p>The calculator works out your full 2026 paycheck twice, once on your current salary and once with the raise, and shows the difference. That captures every tax that grows with pay: your top federal bracket, Social Security (until the $184,500 cap), Medicare, state tax and state payroll taxes. If you contribute a percent of pay to a 401(k), part of the raise goes there too.</p>
 <p>The inflation check divides your new take-home by one year of price growth. If the raise is smaller than inflation, your real pay went down even though the number went up.</p>`,
@@ -60,9 +60,9 @@ export const CALCS = [
   },
   {
     slug: 'bonus-tax-calculator', widget: 'bonus', short: 'Bonus tax explained', tag: 'Core tool',
-    title: 'Bonus Tax Calculator: Why Your Bonus Was Taxed So Much (2026)',
+    title: 'Bonus Tax Calculator 2026: Your Bonus After Tax, Explained',
     desc: 'See what your bonus check will be after the 22% federal flat rate, FICA and state tax, and whether you will get some of it back at tax time. 2026 rules.',
-    h1: 'Bonus tax calculator, and why your bonus was taxed so much',
+    h1: 'Bonus tax calculator: your bonus after tax, explained',
     card: 'Why bonus checks look so small, and what you get back.',
     how: `<p>Employers usually withhold federal tax on a bonus with the IRS "percentage method" for supplemental wages: a flat <b>22%</b>, or 37% on supplemental pay above $1 million in a year (IRS Publication 15, section 7). Social Security (6.2%) and Medicare (1.45%) also come out, plus state tax and any 401(k) percentage.</p>
 <p>A bonus is not taxed at a higher rate than salary. It is only <em>withheld</em> differently. When you file, the bonus is added to your wages and taxed at your real bracket. If your top bracket is 10% or 12%, the 22% withholding was too much and you get the difference back. If it is 24% or more, you may owe a little.</p>`,
@@ -88,7 +88,7 @@ export const CALCS = [
   },
   {
     slug: 'hourly-to-salary-calculator', widget: 'h2s', short: 'Hourly to salary', tag: 'Salary',
-    title: 'Hourly to Salary Calculator: Hourly Wage to Annual Pay',
+    title: 'Hourly to Salary Calculator: Hr to Salary and Annual Pay',
     desc: 'Convert an hourly wage to annual salary, monthly, biweekly and weekly pay. Includes overtime hours at time and a half. Free hourly to yearly salary calculator.',
     h1: 'Hourly to salary calculator',
     card: 'Hourly wage to yearly, monthly and biweekly pay.',
@@ -96,6 +96,7 @@ export const CALCS = [
     faqs: [
       ['How much is $25 an hour a year?', '$25 × 40 hours × 52 weeks = $52,000 a year before taxes.'],
       ['How much is $20 an hour biweekly?', '$20 × 80 hours = $1,600 every two weeks before taxes, or $41,600 a year.'],
+      ['How do I convert hr to salary?', 'Multiply your hourly rate by the hours you work in a year. At 40 hours a week and 52 weeks that is 2,080 hours, so $30 an hour is $62,400 a year.'],
       ['Should I use 52 weeks or 50?', 'Use 52 if you get paid holidays and vacation. Use the number of weeks you are actually paid for if you are unpaid when you take time off.']
     ]
   },

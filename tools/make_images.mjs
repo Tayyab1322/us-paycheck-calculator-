@@ -27,7 +27,7 @@ await p.setContent(`<style>@font-face{font-family:I;src:url(data:font/woff2;base
 h1 span{background:linear-gradient(90deg,#34d399,#a5a0ff);-webkit-background-clip:text;color:transparent}p{font-size:30px;color:#b9c1d6;margin:0}.l{position:absolute;left:80px;top:62px;display:flex;gap:16px;align-items:center;font-size:34px;font-weight:800}.l b{color:#34d399}
 .r{position:absolute;right:80px;bottom:64px;font-size:24px;color:#98a2bb}</style>
 <div class="b" style="width:520px;height:520px;background:#10b98166;left:-80px;top:-120px"></div><div class="b" style="width:560px;height:560px;background:#4f46e566;right:-120px;bottom:-200px"></div>
-<div class="l">${svg.replace('<svg', '<svg width="64" height="64"')}<span>NetPay <b>Atlas</b></span></div>
+<div class="l">${svg.replace('<svg', '<svg width="64" height="64"')}<span>TakeHomePay <b>Atlas</b></span></div>
 <div class="t"><h1>What you really <span>take home</span>,<br>in every state</h1><p>Free 2026 paycheck &amp; salary calculators for all 50 states</p></div>
 <div class="r">Reviewed by Tayyab Ali, former accountant</div>`);
 await p.waitForTimeout(200);

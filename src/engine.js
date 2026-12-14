@@ -1,4 +1,4 @@
-/* NetPay Atlas tax engine: 2026 federal, FICA, state and local payroll estimates.
+/* Take Home Pay Atlas tax engine: 2026 federal, FICA, state and local payroll estimates.
    One file, used in two places: the browser (dist/js/engine.js) and the Node build (static tables, worked examples).
    Every figure has a source in SOURCES below and on /methodology/. Reviewed by Tayyab Ali.
    Amounts are annual dollars unless a name says otherwise. */

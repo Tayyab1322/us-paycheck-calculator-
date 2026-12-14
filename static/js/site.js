@@ -1,4 +1,4 @@
-/* NetPay Atlas site script: cookie consent, phone menu, light micro-interactions, contact form. No dependencies. */
+/* Take Home Pay Atlas site script: cookie consent, phone menu, light micro-interactions, contact form. No dependencies. */
 (function () {
   'use strict';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
