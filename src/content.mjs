@@ -88,7 +88,7 @@ export const CALCS = [
   },
   {
     slug: 'hourly-to-salary-calculator', widget: 'h2s', short: 'Hourly to salary', tag: 'Salary',
-    title: 'Hourly to Salary Calculator: Hr to Salary and Annual Pay',
+    title: 'Hourly to Salary Calculator: Hourly Wage to Annual Salary',
     desc: 'Convert an hourly wage to annual salary, monthly, biweekly and weekly pay. Includes overtime hours at time and a half. Free hourly to yearly salary calculator.',
     h1: 'Hourly to salary calculator',
     card: 'Hourly wage to yearly, monthly and biweekly pay.',

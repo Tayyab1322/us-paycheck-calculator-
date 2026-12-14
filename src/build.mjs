@@ -399,6 +399,7 @@ function statePage(k) {
   const s = E.STATES[k], slug = `${s.slug}-paycheck-calculator/`;
   let title = `${s.n} Paycheck Calculator ${YEAR}: Salary & Take Home Pay`;
   if (title.length > 62) title = `${s.n} Paycheck & Salary Calculator ${YEAR}`;
+  if (k === 'NC') title = `NC Paycheck Calculator ${YEAR}: North Carolina Take Home Pay`; // 'nc paycheck calculator' 12.1K vs 2.4K for the full name (Semrush)
   let desc = `Free ${s.n} paycheck and salary calculator for ${YEAR}: take home pay after federal, FICA${s.none ? '' : ' and ' + s.n + ' state'} taxes, salary or hourly. Reviewed by an accountant.`;
   if (desc.length > 160) desc = `Free ${s.n} paycheck and salary calculator for ${YEAR}: take home pay after federal, FICA and state taxes, salary or hourly.`;
   const salaries = [40000, 60000, 75000, 100000, 150000];
@@ -422,7 +423,7 @@ function statePage(k) {
 ${header(slug)}
 <main id="main" class="wrap">
 ${bc}
-<section class="hero"><span class="eyebrow">${s.none ? 'No state income tax' : 'State income tax'} · ${YEAR}</span>${revealH1(`${s.n} paycheck calculator`, [s.n.split(' ')[0]])}${trust()}
+<section class="hero"><span class="eyebrow">${s.none ? 'No state income tax' : 'State income tax'} · ${YEAR}</span>${revealH1(`${s.n}${k === 'NC' ? ' (NC)' : ''} paycheck calculator`, [s.n.split(' ')[0]])}${trust()}
 <p class="lead">Use it as a ${s.n} salary calculator or ${s.n} take home pay calculator: enter a salary or hourly wage and see your ${s.n} paycheck after tax.</p>
 <div class="answer"><div class="k">Quick answer</div><p>On a <b>$75,000</b> salary a single filer in ${s.n} takes home <b>${money(r75.net)}</b> a year (${money(r75.net / 26, 2)} every two weeks) in ${YEAR}. ${facts[0]}</p></div></section>
 <div class="calc">${paycheckForm({ fixedState: k })}${PAY_OUT}</div>

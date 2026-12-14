@@ -1,21 +1,52 @@
-# Keyword map (Ubersuggest, US, pulled 14 Dec 2026)
+# Keyword map (US, checked 14 Dec 2026)
 
-SD = Ubersuggest SEO difficulty (0-100, lower is easier). Volume = monthly US searches.
+Two sources:
+- Semrush (KD %, via RankyTools).
+- Ubersuggest (SD).
 
-| Page | Main keyword | Volume | SD | Supporting keywords (volume / SD) |
+Lower is easier for both. They disagree a lot on the broad terms. Semrush KD is the more conservative score, so targets are set by Semrush.
+
+Keywords Everywhere (RankyTools) could not be used: it asks for a CAPTCHA on every lookup.
+
+## Easiest wins: state paycheck pages (Semrush)
+
+| Keyword | Semrush vol | KD | Ubersuggest vol | SD |
 |---|---|---|---|---|
-| Home `/` | paycheck calculator | 550,000 | 56 | salary calculator 301,000 / 8; salary paycheck calculator 33,100 / 43 |
-| `/take-home-pay-calculator/` | take home pay calculator | 60,500 | 6 | after tax calculator salary 22,200 / 13; wages after tax calculator 14,800 / 10 |
-| `/texas-paycheck-calculator/` | texas paycheck calculator | 60,500 | 30 | texas salary calculator 60,500 / 6; texas take home pay calculator 5,400 / 4 |
-| `/california-paycheck-calculator/` | california paycheck calculator | 49,500 | 20 | salary calculator california 49,500 / 7; take home pay calculator for california 6,600 / 6 |
-| `/new-york-paycheck-calculator/` | new york paycheck calculator | 40,500 | 28 | new york take home pay calculator 6,600 / 7 |
-| `/florida-paycheck-calculator/` | florida paycheck calculator | 27,100 | 13 | take home pay calculator florida 2,900 / 5 |
-| `/hourly-to-salary-calculator/` | hourly to salary calculator | 49,500 | 55 | hr to salary calculator 49,500 / 7 |
-| `/pay-raise-calculator/` | pay raise calculator | 33,100 | 36 | raise calculator 5,400 / 8; pay raise calculator percentage 3,600 / 7; percent raise calculator 2,400 / 12 |
-| `/salary-increase-calculator/` | salary calculator increase | 33,100 | 22 | |
-| `/bonus-tax-calculator/` | bonus tax calculator | 22,200 | 6 | bonus after tax calculator 1,300 / 41 |
-| `/job-offer-comparison-calculator/` | job offer comparison calculator | 30 | 19 | low volume; kept as a linkable feature |
+| texas paycheck calculator | 40,500 | 19 | 60,500 | 30 |
+| california paycheck calculator | 27,100 | 34 | 49,500 | 20 |
+| florida paycheck calculator | 22,200 | 18 | 27,100 | 13 |
+| illinois paycheck calculator | 18,100 | 9 | | |
+| nc paycheck calculator | 12,100 | 17 | | |
+| ohio paycheck calculator | 12,100 | 20 | | |
+| new york paycheck calculator | 8,100 | 19 | 40,500 | 28 |
+| michigan paycheck calculator | 8,100 | 15 | | |
+| virginia paycheck calculator | 8,100 | 4 | | |
+| colorado, georgia, indiana, maryland, washington paycheck calculator | 6,600 each | 9-15 | | |
+| arizona, massachusetts, tennessee paycheck calculator | 4,400 each | 11-17 | | |
+| texas salary calculator | 6,600 | 18 | 60,500 | 6 |
+| texas take home pay calculator | 2,900 | 13 | 5,400 | 4 |
 
-Every state page targets "{state} paycheck calculator" in the title and H1, and "{state} salary calculator" plus "{state} take home pay calculator" in the title and intro. Those two phrases have the lowest SD in the set.
+## Calculator pages
 
-Brand: "Take Home Pay Atlas" puts the SD-6 phrase "take home pay" into every page title. takehomepayatlas.com was unregistered on 14 Dec 2026 (Verisign RDAP). Not bought.
+| Page | Keyword | Semrush vol | KD | Ubersuggest SD |
+|---|---|---|---|---|
+| Home | paycheck calculator | 450,000 | 56 | 56 |
+| Home | salary calculator | 246,000 | 69 | 8 |
+| salary-to-hourly | salary to hourly calculator | 90,500 | 62 | |
+| take-home-pay | take home pay calculator | 49,500 | 55 | 6 |
+| hourly-to-salary | hourly to salary calculator | 40,500 | 53 | 55 |
+| hourly-paycheck | hourly paycheck calculator | 18,100 | 50 | |
+| pay-raise | pay raise calculator | 18,100 | 33 | 36 |
+| salary-increase | salary increase calculator | 18,100 | 30 | 22 |
+| bonus-tax | bonus tax calculator | 12,100 | 29 | 6 |
+| (copy only) | salary after tax calculator | 5,400 | 60 | 13 |
+| (FAQ only) | hr to salary calculator | 880 | 54 | 7 |
+| job-offer | job offer comparison calculator | 30 | n/a | 19 |
+
+## Decisions
+
+- **Priority:** the 51 state pages are the main ranking play. They carry about 200K monthly searches at KD 4-34.
+- **NC:** the North Carolina page leads with "NC" because the short form gets 5 times the searches.
+- **Hourly to salary:** "hr to salary" was dropped from that page's title. Semrush shows only 880 searches a month.
+- **Bonus, raise and salary increase pages** are the next easiest (KD 29-33).
+- **Domain:** no domain bought. Unregistered .coms on 14 Dec 2026 included takehomepayatlas.com and 50statepaycheck.com.
